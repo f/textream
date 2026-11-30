@@ -63,12 +63,41 @@ final class PromptNavigationTests {
         expectEqual(PrompterKeyboardShortcuts.command(keyCode: 125, modifiers: []), .forwardOneScreen)
         expectEqual(PrompterKeyboardShortcuts.command(keyCode: 126, modifiers: [.command]), .beginning)
         expectEqual(PrompterKeyboardShortcuts.command(keyCode: 126, modifiers: [.capsLock, .numericPad]), .backOneScreen)
+        expectEqual(PrompterKeyboardShortcuts.command(keyCode: 123, modifiers: [.shift]), .backWord)
+        expectEqual(PrompterKeyboardShortcuts.command(keyCode: 124, modifiers: [.shift]), .forwardWord)
+        expectEqual(PrompterKeyboardShortcuts.command(keyCode: 124, modifiers: [.shift, .numericPad]), .forwardWord)
     }
     func testReadingKeysDoNotCaptureEditingCombinations() {
         expectEqual(PrompterKeyboardShortcuts.command(keyCode: 123, modifiers: [.command]), nil)
         expectEqual(PrompterKeyboardShortcuts.command(keyCode: 126, modifiers: [.command, .option]), nil)
         expectEqual(PrompterKeyboardShortcuts.command(keyCode: 126, modifiers: [.shift]), nil)
         expectEqual(PrompterKeyboardShortcuts.command(keyCode: 124, modifiers: [.command]), nil)
+        expectEqual(PrompterKeyboardShortcuts.command(keyCode: 124, modifiers: [.shift, .option]), nil)
+        expectEqual(PrompterKeyboardShortcuts.command(keyCode: 123, modifiers: [.shift, .command]), nil)
+    }
+    func testReadingWindowActionBindings() {
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 49, modifiers: []), .togglePlayback)
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 123, modifiers: [.command, .numericPad, .function]), .previousPage)
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 124, modifiers: [.command, .numericPad, .function]), .nextPage)
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 38, modifiers: [.command], characters: "j"), .showPagePicker)
+        // Dvorak puts J on another key: the typed letter decides.
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 8, modifiers: [.command], characters: "j"), .showPagePicker)
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 38, modifiers: [.command], characters: "h"), nil)
+        // Non-Latin layouts fall back to the key position, like menu shortcuts.
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 38, modifiers: [.command], characters: "о"), .showPagePicker)
+        // Plain arrows stay sentence navigation; other combinations are left alone.
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 123, modifiers: []), nil)
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 49, modifiers: [.shift]), nil)
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 124, modifiers: [.command, .shift]), nil)
+        expectEqual(PrompterKeyboardShortcuts.action(keyCode: 38, modifiers: [], characters: "j"), nil)
+    }
+    func testWordStepMovesOneWordAndClampsAtPageEdges() {
+        let words = ["One", "two", "three."]
+        expectEqual(PromptNavigation.targetWord(for: .forwardWord, currentWord: 0, viewportHeight: 0, wordPositions: [:], words: words), 1)
+        expectEqual(PromptNavigation.targetWord(for: .forwardWord, currentWord: 2, viewportHeight: 0, wordPositions: [:], words: words), 2)
+        expectEqual(PromptNavigation.targetWord(for: .forwardWord, currentWord: 0, viewportHeight: 0, wordPositions: [:], words: []), 0)
+        expectEqual(PromptNavigation.targetWord(for: .backWord, currentWord: 2, viewportHeight: 0, wordPositions: [:], words: words), 1)
+        expectEqual(PromptNavigation.targetWord(for: .backWord, currentWord: 0, viewportHeight: 0, wordPositions: [:], words: words), 0)
     }
     func testSentenceRewindFindsStartOfCurrentSentence() {
         let words = ["Первое", "предложение.", "Второе", "предложение", "подлиннее.", "Третье", "предложение."]
@@ -135,5 +164,7 @@ tests.testForwardSentenceDoesNotRewindOrFinishAtLastSentence()
 tests.testForwardScreenUsesNextRowAtOneViewportDistance()
 tests.testForwardScreenClampsAtLastRowWithoutRewinding()
 tests.testForwardScreenNeedsLayout()
-print("20 navigation tests; \(failures) failed")
+tests.testWordStepMovesOneWordAndClampsAtPageEdges()
+tests.testReadingWindowActionBindings()
+print("22 navigation tests; \(failures) failed")
 exit(failures == 0 ? 0 : 1)

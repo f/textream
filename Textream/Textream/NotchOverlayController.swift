@@ -442,6 +442,13 @@ class NotchOverlayController: NSObject {
                 TextreamService.shared.navigatePrompter(command)
                 return nil
             }
+            if isReadingWindow, let action = PrompterKeyboardShortcuts.action(
+                keyCode: event.keyCode, modifiers: event.modifierFlags,
+                characters: event.charactersIgnoringModifiers
+            ) {
+                self.perform(action)
+                return nil
+            }
             if event.keyCode == 53 { // ESC
                 if self.overlayContent.showPagePicker {
                     self.overlayContent.showPagePicker = false
@@ -451,6 +458,30 @@ class NotchOverlayController: NSObject {
                 return nil
             }
             return event
+        }
+    }
+
+    /// Keyboard equivalents of the reading window's control buttons.
+    private func perform(_ action: PrompterAction) {
+        switch action {
+        case .togglePlayback:
+            if NotchSettings.shared.listeningMode == .classic {
+                speechRecognizer.playback.isPaused.toggle()
+            } else if speechRecognizer.isListening || speechRecognizer.isStarting {
+                speechRecognizer.stop()
+            } else {
+                speechRecognizer.resume()
+            }
+        case .nextPage:
+            guard overlayContent.hasNextPage else { return }
+            speechRecognizer.shouldAdvancePage = true
+        case .previousPage:
+            TextreamService.shared.goToPreviousPage()
+        case .showPagePicker:
+            // Fullscreen output has no page picker to show.
+            guard overlayContent.pageCount > 1,
+                  NotchSettings.shared.overlayMode != .fullscreen else { return }
+            overlayContent.showPagePicker.toggle()
         }
     }
 

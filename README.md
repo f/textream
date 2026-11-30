@@ -150,19 +150,38 @@ Let someone else control your teleprompter remotely. A director can write, edit,
 - **Save as .textream files** — Save your scripts as .textream files to reuse anytime. Keep your notes organized across presentations.
 - **Multi-page support** — Navigate between pages with automatic advance. In follow-cursor mode, pages auto-advance with a 3-second countdown.
 
-### Keyboard Navigation (macOS)
+### Keyboard Shortcuts (macOS)
+
+Choose **Help → Keyboard Shortcuts** (**⌘/**) to see every shortcut in the app.
 
 While a reading window has keyboard focus:
 
 | Key | Action |
 |---|---|
+| **Space** | Pause or resume scrolling in **Classic** mode; turn the microphone on or off in **Word Tracking** and **Voice-Activated** modes. |
 | **←** | Return to the start of the current sentence; press again for the previous sentence. |
 | **→** | Jump to the next sentence. |
+| **⇧←** | Move back one word. |
+| **⇧→** | Move forward one word. |
 | **↑** | Move back one visible text area. |
 | **↓** | Move forward one visible text area. |
 | **⌘↑** | Return to the beginning of the script, including the first non-empty page. |
+| **⌘←** | Go to the previous page, skipping empty pages. |
+| **⌘→** | Go to the next page, skipping empty pages. |
+| **⌘J** | Show or hide the page list to jump to any page (notch and floating modes). |
+| **Esc** | Stop reading, or close the page list if it's open. |
 
-Sentence and screen navigation stay within the current page and preserve pause state. When external output is active, screen navigation uses that display's text area, and both local windows share the same reading position. The reading window receives keyboard focus on start; editing shortcuts and other applications retain their normal arrow-key behavior.
+In the editor:
+
+| Key | Action |
+|---|---|
+| **⌘↩** | Start the prompter. |
+| **⌘O** | Open a file or presentation. |
+| **⌘S** / **⇧⌘S** | Save / Save As. |
+| **⌘,** | Open Settings. |
+| **⌘/** | Show keyboard shortcuts. |
+
+Word, sentence and screen navigation stay within the current page and preserve pause state. When external output is active, screen navigation uses that display's text area, and both local windows share the same reading position. The reading window receives keyboard focus on start; editing shortcuts and other applications retain their normal arrow-key behavior.
 
 Fullscreen and external displays keep timed scrolling at the selected reading position, including a centered first line in **Centered** mode.
 

@@ -7,6 +7,8 @@ enum PromptNavigationCommand {
     case forwardSentence
     case forwardOneScreen
     case backOneScreen
+    case backWord
+    case forwardWord
 }
 
 extension Notification.Name {
@@ -18,6 +20,12 @@ enum PromptNavigation {
     static func targetWord(for command: PromptNavigationCommand, currentWord: Int,
                            viewportHeight: CGFloat, wordPositions: [Int: CGFloat], words: [String] = []) -> Int {
         if command == .beginning { return 0 }
+        if command == .backWord { return max(0, currentWord - 1) }
+        if command == .forwardWord {
+            // Stay on the last word instead of finishing the page.
+            guard !words.isEmpty else { return currentWord }
+            return max(currentWord, min(currentWord + 1, words.count - 1))
+        }
         if command == .backSentence || command == .forwardSentence {
             guard !words.isEmpty else { return 0 }
             let current = max(0, min(currentWord, words.count))
