@@ -94,6 +94,17 @@ class TextreamService: NSObject, ObservableObject {
         jumpToPage(index: nextIndex)
     }
 
+    func goToPreviousPage() {
+        // Skip empty pages
+        var previousIndex = min(currentPageIndex, pages.count) - 1
+        while previousIndex >= 0,
+              pages[previousIndex].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            previousIndex -= 1
+        }
+        guard previousIndex >= 0 else { return }
+        jumpToPage(index: previousIndex)
+    }
+
     func jumpToPage(index: Int) {
         guard index >= 0 && index < pages.count else { return }
         let text = pages[index].trimmingCharacters(in: .whitespacesAndNewlines)
@@ -159,6 +170,16 @@ class TextreamService: NSObject, ObservableObject {
         readPages.removeAll()
         currentPageIndex = 0
         readCurrentPage()
+    }
+
+    func navigatePrompter(_ command: PromptNavigationCommand) {
+        guard overlayController.isShowing else { return }
+        if command == .beginning,
+           let firstPage = pages.firstIndex(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
+           currentPageIndex != firstPage {
+            jumpToPage(index: firstPage)
+        }
+        NotificationCenter.default.post(name: .navigatePrompter, object: command)
     }
 
     func hideMainWindow() {
