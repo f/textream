@@ -69,6 +69,8 @@ struct HighlightingTextEditor: NSViewRepresentable {
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? NSTextView else { return }
+        // AppKit owns the text and selection while composing dead keys/IME input.
+        guard !textView.hasMarkedText() else { return }
 
         if textView.string != text {
             let selectedRanges = textView.selectedRanges
@@ -96,13 +98,18 @@ struct HighlightingTextEditor: NSViewRepresentable {
 
     /// Set the text view's base writing direction based on the content's script.
     private func updateWritingDirection(_ textView: NSTextView, text: String) {
+        guard !textView.hasMarkedText() else { return }
+        let direction: NSWritingDirection
         switch textBaseDirection(in: text) {
         case .rightToLeft:
-            textView.baseWritingDirection = .rightToLeft
+            direction = .rightToLeft
         case .leftToRight:
-            textView.baseWritingDirection = .leftToRight
+            direction = .leftToRight
         case .natural:
-            textView.baseWritingDirection = .natural
+            direction = .natural
+        }
+        if textView.baseWritingDirection != direction {
+            textView.baseWritingDirection = direction
         }
     }
 
@@ -121,7 +128,9 @@ struct HighlightingTextEditor: NSViewRepresentable {
 
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
+            // Preserve model synchronization, but do not mutate marked text.
             parent.text = textView.string
+            guard !textView.hasMarkedText() else { return }
             parent.updateWritingDirection(textView, text: textView.string)
             applyHighlighting(textView)
         }
@@ -139,6 +148,7 @@ struct HighlightingTextEditor: NSViewRepresentable {
         private var bumpTimer: Timer?
 
         func applyBumpHighlight(_ textView: NSTextView, range: NSRange) {
+            guard !textView.hasMarkedText() else { return }
             guard let textStorage = textView.textStorage else { return }
             guard range.length > 0, range.location + range.length <= textStorage.length else { return }
 
@@ -156,6 +166,8 @@ struct HighlightingTextEditor: NSViewRepresentable {
         }
 
         func applyHighlighting(_ textView: NSTextView) {
+            // Replacing attributes or selection during composition cancels input.
+            guard !textView.hasMarkedText() else { return }
             guard let textStorage = textView.textStorage else { return }
             let fullRange = NSRange(location: 0, length: textStorage.length)
             let text = textStorage.string
@@ -185,8 +197,10 @@ struct HighlightingTextEditor: NSViewRepresentable {
 
             textStorage.endEditing()
 
-            // Restore selection
-            textView.selectedRanges = selectedRanges
+            // Avoid resetting the selection unnecessarily.
+            if textView.selectedRanges != selectedRanges {
+                textView.selectedRanges = selectedRanges
+            }
         }
     }
 }
