@@ -3,7 +3,7 @@ import PackageDescription
 
 // transcribe.cpp Swift bindings (`TranscribeCpp`).
 //
-// Vendored from https://github.com/handy-computer/transcribe.cpp at v0.2.3
+// Vendored from https://github.com/handy-computer/transcribe.cpp at v0.6.0
 // (bindings/swift). The native library ships as the release xcframework
 // binaryTarget, pinned by URL + checksum; Metal is embedded on the macOS arm64
 // slice (CPU-only on x86_64), matching the postures documented upstream.
@@ -24,8 +24,8 @@ let package = Package(
         // module.modulemap) is the raw C surface.
         .binaryTarget(
             name: "CTranscribe",
-            url: "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.2.3/TranscribeCpp.xcframework.zip",
-            checksum: "944be4d5232f39c99608f676a2ddda2516e0ed3c9fb6db50685ffa8d20a8b9c9"
+            url: "https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/TranscribeCpp.xcframework.zip",
+            checksum: "f28118bb9223a5165319fff039af5ba0c8d645b55840ea9644c7d9ca88363ccd"
         ),
 
         // The idiomatic Swift wrapper. System libs/frameworks that the merged

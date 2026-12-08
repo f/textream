@@ -1,11 +1,11 @@
 import CTranscribe
 import os
 
-/// A thread-safe cancellation flag. Install it on a `Session` with
-/// `setCancellationToken`; the native abort callback (polled between decode
-/// steps / chunks) reads it, so `cancel()` may be called from any thread to
-/// abort an in-flight run/stream. The run then throws `.aborted` with the
-/// partial transcript preserved.
+/// A thread-safe cancellation flag. Install it on a `Session`, `DiarizeSession`,
+/// `LangIdSession`, `VadSession` or `TurnSession` with `setCancellationToken`; the native abort
+/// callback (polled between decode steps / chunks) reads it, so `cancel()` may
+/// be called from any thread to abort an in-flight run/stream. The run then throws
+/// `.aborted` (a `Session` run with the partial transcript preserved).
 public final class CancellationToken: @unchecked Sendable {
     private let cancelled = OSAllocatedUnfairLock(initialState: false)
 
@@ -35,6 +35,67 @@ extension Session {
     /// Remove any installed cancellation token.
     public func clearCancellationToken() {
         transcribe_set_abort_callback(ptr, nil, nil)
+        cancelToken = nil
+    }
+}
+
+extension LangIdSession {
+    /// Install a cancellation token; a cancelled run throws `.aborted`.
+    public func setCancellationToken(_ token: CancellationToken) {
+        cancelToken = token
+        let context = Unmanaged.passUnretained(token).toOpaque()
+        transcribe_langid_set_abort_callback(ptr, abortTrampoline, context)
+    }
+
+    /// Remove any installed cancellation token.
+    public func clearCancellationToken() {
+        transcribe_langid_set_abort_callback(ptr, nil, nil)
+        cancelToken = nil
+    }
+}
+
+extension VadSession {
+    /// Install a cancellation token; a cancelled run, feed or flush throws `.aborted`.
+    public func setCancellationToken(_ token: CancellationToken) {
+        cancelToken = token
+        let context = Unmanaged.passUnretained(token).toOpaque()
+        transcribe_vad_set_abort_callback(ptr, abortTrampoline, context)
+    }
+
+    /// Remove any installed cancellation token.
+    public func clearCancellationToken() {
+        transcribe_vad_set_abort_callback(ptr, nil, nil)
+        cancelToken = nil
+    }
+}
+
+extension TurnSession {
+    /// Install a cancellation token; a cancelled run, feed, batch feed or flush
+    /// throws `.aborted`.
+    public func setCancellationToken(_ token: CancellationToken) {
+        cancelToken = token
+        let context = Unmanaged.passUnretained(token).toOpaque()
+        transcribe_turn_set_abort_callback(ptr, abortTrampoline, context)
+    }
+
+    /// Remove any installed cancellation token.
+    public func clearCancellationToken() {
+        transcribe_turn_set_abort_callback(ptr, nil, nil)
+        cancelToken = nil
+    }
+}
+
+extension DiarizeSession {
+    /// Install a cancellation token; a cancelled run throws `.aborted`.
+    public func setCancellationToken(_ token: CancellationToken) {
+        cancelToken = token
+        let context = Unmanaged.passUnretained(token).toOpaque()
+        transcribe_diarize_set_abort_callback(ptr, abortTrampoline, context)
+    }
+
+    /// Remove any installed cancellation token.
+    public func clearCancellationToken() {
+        transcribe_diarize_set_abort_callback(ptr, nil, nil)
         cancelToken = nil
     }
 }
