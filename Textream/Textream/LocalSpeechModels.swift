@@ -2,9 +2,9 @@
 //  LocalSpeechModels.swift
 //  Textream
 //
-//  Custom local (Whisper-family) speech models: on-disk discovery, import,
-//  and deletion. Mirrors Handy's custom-model discovery: any `.bin` (legacy
-//  GGML) or `.gguf` file dropped into the models directory is offered as a
+//  Custom local speech models: on-disk discovery, import, and deletion.
+//  Mirrors Handy's custom-model discovery: any `.gguf` file, or a legacy
+//  whisper.cpp `.bin`, dropped into the models directory is offered as a
 //  selectable model, with its display name derived from the filename.
 //
 
@@ -38,7 +38,7 @@ enum LocalModelError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFileType:
-            return "Only Whisper-family .bin and .gguf models can be imported."
+            return "Only .gguf speech models and whisper.cpp .bin models can be imported."
         case .alreadyExists(let name):
             return "A model named \"\(name)\" already exists. Delete it first to replace it."
         case .notFound(let name):
