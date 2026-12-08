@@ -31,6 +31,15 @@ struct LocalSpeechEngineInfo: Equatable {
     var isNemotron35Streaming: Bool { variant == "nemotron-3.5-asr-streaming-0.6b" }
 }
 
+/// A local engine failure, worded for the user. Created on the engine queue.
+nonisolated struct LocalSpeechEngineError: LocalizedError {
+    let errorDescription: String?
+
+    init(_ message: String) {
+        errorDescription = message
+    }
+}
+
 nonisolated final class LocalSpeechEngine: @unchecked Sendable {
     /// One engine per app process: the loaded model stays resident so session
     /// restarts (mic switches, jumps) don't pay the load cost again.
@@ -113,8 +122,13 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
             }
             do {
                 let model = try Model(path: path)
+                // Voice activity, language ID, diarization and turn-detection
+                // GGUFs load too, but they can't transcribe.
+                guard model.roles.contains(.asr) else {
+                    throw LocalSpeechEngineError("This is not a speech-to-text model.")
+                }
                 let session = try model.session()
-                let capabilities = model.capabilities
+                let capabilities = try model.capabilities
                 let info = LocalSpeechEngineInfo(
                     arch: model.arch,
                     variant: model.variant,
@@ -135,7 +149,15 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
                 self.session = nil
                 self.loadedPath = nil
                 self.info = nil
-                DispatchQueue.main.async { completion(.failure(error)) }
+                // Callers already name the file, so drop the binding's
+                // "loading <path>: " context from the native message.
+                var message = Self.message(for: error)
+                let context = "loading \(path): "
+                if message.hasPrefix(context) {
+                    message.removeFirst(context.count)
+                }
+                let failure = LocalSpeechEngineError(message)
+                DispatchQueue.main.async { completion(.failure(failure)) }
             }
         }
     }
@@ -242,7 +264,7 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
                         streamOptions
                     )
                 } catch {
-                    fail("Could not start streaming: \(error.localizedDescription)")
+                    fail("Could not start streaming: \(Self.message(for: error))")
                     return
                 }
             }
@@ -374,7 +396,7 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
             }
             return nil
         } catch {
-            return "Local model streaming failed: \(error.localizedDescription)"
+            return "Local model streaming failed: \(Self.message(for: error))"
         }
     }
 
@@ -422,26 +444,36 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
             options.family = .whisper(WhisperRunOptions(initialPrompt: initialPrompt))
         }
 
+        let transcript: Transcript
         do {
-            let transcript = try session.run(windowAudio, options: options)
-            let text = transcript.text
-            if text != lastWindowTranscript || final {
-                let isNewWindow = windowNeedsReanchor
-                windowNeedsReanchor = false
-                lastWindowTranscript = text
-                emit(
-                    text,
-                    stablePrefix: stablePrefix(in: transcript, final: final),
-                    windowOverlapPrefix: windowHasAudioOverlap
-                        ? leadingOverlapPrefix(in: transcript)
-                        : nil,
-                    isNewWindow: isNewWindow
-                )
-            }
-            return nil
+            transcript = try session.run(windowAudio, options: options)
         } catch {
-            return "Local model transcription failed: \(error.localizedDescription)"
+            // A decode that starts repeating itself, or runs out of token
+            // budget, stops early but keeps the text decoded so far. Use it
+            // rather than dropping the whole window.
+            guard let engineError = error as? TranscribeError,
+                  engineError.isTruncated,
+                  let partial = engineError.partial else {
+                return "Local model transcription failed: \(Self.message(for: error))"
+            }
+            transcript = partial
         }
+
+        let text = transcript.text
+        if text != lastWindowTranscript || final {
+            let isNewWindow = windowNeedsReanchor
+            windowNeedsReanchor = false
+            lastWindowTranscript = text
+            emit(
+                text,
+                stablePrefix: stablePrefix(in: transcript, final: final),
+                windowOverlapPrefix: windowHasAudioOverlap
+                    ? leadingOverlapPrefix(in: transcript)
+                    : nil,
+                isNewWindow: isNewWindow
+            )
+        }
+        return nil
     }
 
     /// Text before the newest audio is safe to append permanently in the UI.
@@ -529,7 +561,7 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
                         isNewWindow: false
                     )
                 } catch {
-                    terminalError = "Could not finish local transcription: \(error.localizedDescription)"
+                    terminalError = "Could not finish local transcription: \(Self.message(for: error))"
                 }
             }
             self.stream = nil
@@ -544,6 +576,27 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
 
     private func fail(_ message: String) {
         finish(error: message)
+    }
+
+    /// The native status text for `error`. `TranscribeError` isn't a
+    /// `LocalizedError`, so its `localizedDescription` only reads
+    /// "The operation couldn't be completed. (TranscribeCpp.TranscribeError error 3.)".
+    private static func message(for error: Error) -> String {
+        guard let error = error as? TranscribeError else {
+            return error.localizedDescription
+        }
+        switch error {
+        case .invalidArgument(let message), .notImplemented(let message),
+             .modelFileNotFound(let message), .modelLoad(let message),
+             .outOfMemory(let message), .backend(let message),
+             .unsupported(let message), .badStructSize(let message),
+             .inputTooLong(let message), .unsupportedRole(let message),
+             .inputTooShort(let message), .versionMismatch(let message),
+             .busy(let message), .other(_, let message),
+             .aborted(let message, _), .outputTruncated(let message, _),
+             .outputRepetition(let message, _):
+            return message
+        }
     }
 
     private func emit(
