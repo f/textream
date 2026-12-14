@@ -446,6 +446,45 @@ class NotchSettings {
         didSet { UserDefaults.standard.set(externalTextAreaHeight, forKey: "externalTextAreaHeight") }
     }
 
+    static let externalFontScaleRange: ClosedRange<Double> = 0.5...2.0
+    static let externalPaddingRange: ClosedRange<Double> = 0...0.25
+    static let externalHorizontalPaddingDefault: Double = 0.08
+    static let externalVerticalPaddingDefault: Double = 0
+
+    // Padding inside the external text area. Top/bottom are fractions of the
+    // text area height, left/right are fractions of its width.
+    var externalPaddingTop: Double {
+        didSet { UserDefaults.standard.set(externalPaddingTop, forKey: "externalPaddingTop") }
+    }
+    var externalPaddingBottom: Double {
+        didSet { UserDefaults.standard.set(externalPaddingBottom, forKey: "externalPaddingBottom") }
+    }
+    var externalPaddingLeft: Double {
+        didSet { UserDefaults.standard.set(externalPaddingLeft, forKey: "externalPaddingLeft") }
+    }
+    var externalPaddingRight: Double {
+        didSet { UserDefaults.standard.set(externalPaddingRight, forKey: "externalPaddingRight") }
+    }
+
+    func resetExternalPadding() {
+        externalPaddingTop = Self.externalVerticalPaddingDefault
+        externalPaddingBottom = Self.externalVerticalPaddingDefault
+        externalPaddingLeft = Self.externalHorizontalPaddingDefault
+        externalPaddingRight = Self.externalHorizontalPaddingDefault
+    }
+
+    var isExternalPaddingDefault: Bool {
+        externalPaddingTop == Self.externalVerticalPaddingDefault
+            && externalPaddingBottom == Self.externalVerticalPaddingDefault
+            && externalPaddingLeft == Self.externalHorizontalPaddingDefault
+            && externalPaddingRight == Self.externalHorizontalPaddingDefault
+    }
+
+    /// Multiplier applied to the automatic font size on the external display.
+    var externalFontScale: Double {
+        didSet { UserDefaults.standard.set(externalFontScale, forKey: "externalFontScale") }
+    }
+
     var listeningMode: ListeningMode {
         didSet { UserDefaults.standard.set(listeningMode.rawValue, forKey: "listeningMode") }
     }
@@ -574,6 +613,12 @@ class NotchSettings {
         self.mirrorAxis = MirrorAxis(rawValue: UserDefaults.standard.string(forKey: "mirrorAxis") ?? "") ?? .horizontal
         self.externalTextAreaWidth = Self.clampedExternalScale(UserDefaults.standard.object(forKey: "externalTextAreaWidth") as? Double)
         self.externalTextAreaHeight = Self.clampedExternalScale(UserDefaults.standard.object(forKey: "externalTextAreaHeight") as? Double)
+        let savedFontScale = UserDefaults.standard.object(forKey: "externalFontScale") as? Double ?? 1
+        self.externalPaddingTop = Self.clampedExternalPadding(forKey: "externalPaddingTop", default: Self.externalVerticalPaddingDefault)
+        self.externalPaddingBottom = Self.clampedExternalPadding(forKey: "externalPaddingBottom", default: Self.externalVerticalPaddingDefault)
+        self.externalPaddingLeft = Self.clampedExternalPadding(forKey: "externalPaddingLeft", default: Self.externalHorizontalPaddingDefault)
+        self.externalPaddingRight = Self.clampedExternalPadding(forKey: "externalPaddingRight", default: Self.externalHorizontalPaddingDefault)
+        self.externalFontScale = min(Self.externalFontScaleRange.upperBound, max(Self.externalFontScaleRange.lowerBound, savedFontScale))
         self.listeningMode = ListeningMode(rawValue: UserDefaults.standard.string(forKey: "listeningMode") ?? "") ?? .wordTracking
         self.speechEngine = SpeechEngine(rawValue: UserDefaults.standard.string(forKey: "speechEngine") ?? "") ?? .apple
         self.localModelFilename = UserDefaults.standard.string(forKey: "localModelFilename") ?? ""
@@ -600,6 +645,11 @@ class NotchSettings {
         self.directorModeEnabled = UserDefaults.standard.object(forKey: "directorModeEnabled") as? Bool ?? false
         let savedDirectorPort = UserDefaults.standard.integer(forKey: "directorServerPort")
         self.directorServerPort = (1024..<Int(UInt16.max)).contains(savedDirectorPort) ? UInt16(savedDirectorPort) : 7575
+    }
+
+    private static func clampedExternalPadding(forKey key: String, default defaultValue: Double) -> Double {
+        let value = UserDefaults.standard.object(forKey: key) as? Double ?? defaultValue
+        return min(externalPaddingRange.upperBound, max(externalPaddingRange.lowerBound, value))
     }
 
     private static func clampedExternalScale(_ value: Double?) -> Double {

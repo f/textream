@@ -1250,18 +1250,42 @@ struct SettingsView: View {
                     Button("Reset") {
                         settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
                         settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
+                        settings.externalFontScale = 1
+                        settings.resetExternalPadding()
                     }
                     .controlSize(.small)
                     .disabled(settings.externalTextAreaWidth == NotchSettings.externalTextAreaMaxScale
-                              && settings.externalTextAreaHeight == NotchSettings.externalTextAreaMaxScale)
+                              && settings.externalTextAreaHeight == NotchSettings.externalTextAreaMaxScale
+                              && settings.externalFontScale == 1
+                              && settings.isExternalPaddingDefault)
                 }
 
-                Text("Size of the text area on the external display, relative to the screen. Useful for iPads in a prompter hood or rigs with a smaller visible area.")
+                Text("Size of the text area on the external display, relative to the screen. Useful for iPads in a prompter hood or rigs with a smaller visible area. Font size is relative to the automatic size for the text area. Top/bottom padding is relative to the text area height, left/right to its width.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
 
                 externalTextAreaSlider(title: "Width", value: $settings.externalTextAreaWidth)
                 externalTextAreaSlider(title: "Height", value: $settings.externalTextAreaHeight)
+                externalTextAreaSlider(
+                    title: "Font Size",
+                    value: $settings.externalFontScale,
+                    range: NotchSettings.externalFontScaleRange
+                )
+
+                Text("Padding")
+                    .font(.system(size: 12, weight: .medium))
+                    .padding(.top, 4)
+
+                HStack(alignment: .top, spacing: 16) {
+                    VStack(spacing: 10) {
+                        externalPaddingSlider(title: "Top", value: $settings.externalPaddingTop)
+                        externalPaddingSlider(title: "Bottom", value: $settings.externalPaddingBottom)
+                    }
+                    VStack(spacing: 10) {
+                        externalPaddingSlider(title: "Left", value: $settings.externalPaddingLeft)
+                        externalPaddingSlider(title: "Right", value: $settings.externalPaddingRight)
+                    }
+                }
             }
         }
         .padding(16)
@@ -1269,7 +1293,12 @@ struct SettingsView: View {
         .onAppear { refreshScreens() }
     }
 
-    private func externalTextAreaSlider(title: String, value: Binding<Double>) -> some View {
+    private func externalTextAreaSlider(
+        title: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double> = NotchSettings.externalTextAreaMinScale...NotchSettings.externalTextAreaMaxScale,
+        step: Double = 0.05
+    ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(title)
@@ -1282,10 +1311,19 @@ struct SettingsView: View {
             }
             Slider(
                 value: value,
-                in: NotchSettings.externalTextAreaMinScale...NotchSettings.externalTextAreaMaxScale,
-                step: 0.05
+                in: range,
+                step: step
             )
         }
+    }
+
+    private func externalPaddingSlider(title: String, value: Binding<Double>) -> some View {
+        externalTextAreaSlider(
+            title: title,
+            value: value,
+            range: NotchSettings.externalPaddingRange,
+            step: 0.01
+        )
     }
 
     // MARK: - Remote Tab
@@ -1636,6 +1674,8 @@ struct SettingsView: View {
         settings.mirrorAxis = .horizontal
         settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
         settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
+        settings.externalFontScale = 1
+        settings.resetExternalPadding()
         settings.listeningMode = .wordTracking
         settings.scrollSpeed = 3
         settings.showElapsedTime = true
