@@ -1191,6 +1191,7 @@ struct SettingsView: View {
     @State private var availableScreens: [NSScreen] = []
 
     private var externalTab: some View {
+        ScrollView(.vertical, showsIndicators: true) {
         VStack(alignment: .leading, spacing: 14) {
             Text("Show the teleprompter on an external display or Sidecar iPad.")
                 .font(.system(size: 11))
@@ -1239,11 +1240,52 @@ struct SettingsView: View {
                     onRefresh: { refreshScreens() },
                     emptyMessage: "No external displays detected. Connect a display or enable Sidecar."
                 )
+
+                Divider()
+
+                HStack {
+                    Text("Text Area")
+                        .font(.system(size: 13, weight: .medium))
+                    Spacer()
+                    Button("Reset") {
+                        settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
+                        settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
+                    }
+                    .controlSize(.small)
+                    .disabled(settings.externalTextAreaWidth == NotchSettings.externalTextAreaMaxScale
+                              && settings.externalTextAreaHeight == NotchSettings.externalTextAreaMaxScale)
+                }
+
+                Text("Size of the text area on the external display, relative to the screen. Useful for iPads in a prompter hood or rigs with a smaller visible area.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+
+                externalTextAreaSlider(title: "Width", value: $settings.externalTextAreaWidth)
+                externalTextAreaSlider(title: "Height", value: $settings.externalTextAreaHeight)
             }
-            Spacer()
         }
         .padding(16)
+        }
         .onAppear { refreshScreens() }
+    }
+
+    private func externalTextAreaSlider(title: String, value: Binding<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("\(Int((value.wrappedValue * 100).rounded()))%")
+                    .font(.system(size: 11, weight: .regular, design: .monospaced))
+                    .foregroundStyle(.tertiary)
+            }
+            Slider(
+                value: value,
+                in: NotchSettings.externalTextAreaMinScale...NotchSettings.externalTextAreaMaxScale,
+                step: 0.05
+            )
+        }
     }
 
     // MARK: - Remote Tab
@@ -1592,6 +1634,8 @@ struct SettingsView: View {
         settings.externalDisplayMode = .off
         settings.externalScreenID = 0
         settings.mirrorAxis = .horizontal
+        settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
+        settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
         settings.listeningMode = .wordTracking
         settings.scrollSpeed = 3
         settings.showElapsedTime = true

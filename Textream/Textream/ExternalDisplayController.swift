@@ -56,7 +56,8 @@ class ExternalDisplayController {
             content: overlayContent,
             speechRecognizer: speechRecognizer,
             mirrorAxis: mirrorAxis,
-            handlesAutoNextPage: false
+            handlesAutoNextPage: false,
+            usesExternalTextArea: true
         )
 
         let hostingView = NSHostingView(rootView: content)
@@ -119,6 +120,14 @@ struct ExternalDisplayView: View {
     @Bindable var speechRecognizer: SpeechRecognizer
     let mirrorAxis: MirrorAxis?
     let handlesAutoNextPage: Bool
+    /// When true, the text area is sized by the External settings' width/height.
+    var usesExternalTextArea: Bool = false
+    /// Text area size actually applied to the layout. Lags behind the settings
+    /// slightly so dragging a slider doesn't re-lay out the whole script on every tick.
+    @State private var appliedTextAreaScale = CGSize(
+        width: NotchSettings.shared.externalTextAreaWidth,
+        height: NotchSettings.shared.externalTextAreaHeight
+    )
 
     private var words: [String] { content.words }
     private var totalCharCount: Int { content.totalCharCount }
@@ -208,6 +217,11 @@ struct ExternalDisplayView: View {
                     .padding(.trailing, 40)
             }
         }
+        .background {
+            if usesExternalTextArea {
+                ExternalTextAreaSizeObserver(applied: $appliedTextAreaScale)
+            }
+        }
         .scaleEffect(x: mirrorAxis?.scaleX ?? 1, y: mirrorAxis?.scaleY ?? 1)
         .animation(.easeInOut(duration: 0.5), value: isDone)
         .onChange(of: isDone) { _, done in
@@ -246,9 +260,16 @@ struct ExternalDisplayView: View {
     }
 
     private var prompterView: some View {
-        GeometryReader { geo in
-            let fontSize = max(48, min(96, geo.size.width / 14))
-            let hPad = max(40, geo.size.width * 0.08)
+        let widthScale = usesExternalTextArea ? appliedTextAreaScale.width : 1
+        let heightScale = usesExternalTextArea ? appliedTextAreaScale.height : 1
+
+        return GeometryReader { screenGeo in
+            let areaWidth = screenGeo.size.width * widthScale
+            let areaHeight = screenGeo.size.height * heightScale
+            let fontSize = max(usesExternalTextArea ? 24 : 48, min(96, areaWidth / 14))
+            let hPad = usesExternalTextArea && widthScale < 1
+                ? max(16, areaWidth * 0.04)
+                : max(40, areaWidth * 0.08)
 
             VStack(spacing: 0) {
                 Spacer().frame(height: 20)
@@ -333,8 +354,10 @@ struct ExternalDisplayView: View {
                     }
                 }
                 .padding(.horizontal, hPad)
-                .padding(.bottom, 40)
+                .padding(.bottom, heightScale < 1 ? 16 : 40)
             }
+            .frame(width: areaWidth, height: areaHeight)
+            .frame(width: screenGeo.size.width, height: screenGeo.size.height)
         }
     }
 
@@ -403,5 +426,26 @@ struct ExternalDisplayView: View {
         countdownTimer?.invalidate()
         countdownTimer = nil
         countdownRemaining = 0
+    }
+}
+
+/// Watches the external text area settings in its own tiny view (so slider ticks
+/// don't invalidate the prompter body) and applies them after a short pause.
+private struct ExternalTextAreaSizeObserver: View {
+    @Binding var applied: CGSize
+
+    var body: some View {
+        let target = CGSize(
+            width: NotchSettings.shared.externalTextAreaWidth,
+            height: NotchSettings.shared.externalTextAreaHeight
+        )
+        Color.clear
+            .frame(width: 0, height: 0)
+            .task(id: target) {
+                guard target != applied else { return }
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+                applied = target
+            }
     }
 }

@@ -433,6 +433,19 @@ class NotchSettings {
         didSet { UserDefaults.standard.set(mirrorAxis.rawValue, forKey: "mirrorAxis") }
     }
 
+    static let externalTextAreaMinScale: Double = 0.3
+    static let externalTextAreaMaxScale: Double = 1.0
+
+    /// Width of the text area on the external display, as a fraction of the screen width.
+    var externalTextAreaWidth: Double {
+        didSet { UserDefaults.standard.set(externalTextAreaWidth, forKey: "externalTextAreaWidth") }
+    }
+
+    /// Height of the text area on the external display, as a fraction of the screen height.
+    var externalTextAreaHeight: Double {
+        didSet { UserDefaults.standard.set(externalTextAreaHeight, forKey: "externalTextAreaHeight") }
+    }
+
     var listeningMode: ListeningMode {
         didSet { UserDefaults.standard.set(listeningMode.rawValue, forKey: "listeningMode") }
     }
@@ -559,6 +572,8 @@ class NotchSettings {
         let savedScreenID = UserDefaults.standard.integer(forKey: "externalScreenID")
         self.externalScreenID = UInt32(savedScreenID)
         self.mirrorAxis = MirrorAxis(rawValue: UserDefaults.standard.string(forKey: "mirrorAxis") ?? "") ?? .horizontal
+        self.externalTextAreaWidth = Self.clampedExternalScale(UserDefaults.standard.object(forKey: "externalTextAreaWidth") as? Double)
+        self.externalTextAreaHeight = Self.clampedExternalScale(UserDefaults.standard.object(forKey: "externalTextAreaHeight") as? Double)
         self.listeningMode = ListeningMode(rawValue: UserDefaults.standard.string(forKey: "listeningMode") ?? "") ?? .wordTracking
         self.speechEngine = SpeechEngine(rawValue: UserDefaults.standard.string(forKey: "speechEngine") ?? "") ?? .apple
         self.localModelFilename = UserDefaults.standard.string(forKey: "localModelFilename") ?? ""
@@ -585,5 +600,10 @@ class NotchSettings {
         self.directorModeEnabled = UserDefaults.standard.object(forKey: "directorModeEnabled") as? Bool ?? false
         let savedDirectorPort = UserDefaults.standard.integer(forKey: "directorServerPort")
         self.directorServerPort = (1024..<Int(UInt16.max)).contains(savedDirectorPort) ? UInt16(savedDirectorPort) : 7575
+    }
+
+    private static func clampedExternalScale(_ value: Double?) -> Double {
+        guard let value, value > 0 else { return externalTextAreaMaxScale }
+        return min(externalTextAreaMaxScale, max(externalTextAreaMinScale, value))
     }
 }
