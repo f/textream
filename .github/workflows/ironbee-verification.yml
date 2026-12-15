@@ -16,12 +16,13 @@ jobs:
   verify:
     # The app builds against the iOS 27.1 SDK, which only this image's Xcode has.
     runs-on: xcode-27
-    timeout-minutes: 90
+    # The floor the action prints at the top of its log, plus the time the build takes.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: The newest Xcode on the runner
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
-      - uses: ironbee-ai/ironbee-action@feat/mobile-verification
+      - uses: ironbee-ai/ironbee-action@v1
         with:
           verification_type: ios
           app_build_command: >-
@@ -32,6 +33,5 @@ jobs:
           app_id: dev.fka.textream
           ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
           ironbee_api_url: https://api.service.ironbee.dev
-          ironbee_cli_version: next
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
