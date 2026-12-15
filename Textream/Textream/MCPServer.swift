@@ -200,13 +200,15 @@ final class MCPServer {
     }
 
     /// Requests without an Origin come from local tools (CLIs, MCP clients) and are
-    /// allowed. Browsers always send one cross-origin; only localhost pages pass.
-    /// "null" (sandboxed iframes, file:// pages) is rejected.
-    private static func isAllowedOrigin(_ origin: String?) -> Bool {
+    /// allowed. Browsers send one on cross-origin requests; only this server's own
+    /// origin passes. "null" (sandboxed iframes, file:// pages) is rejected.
+    private func isAllowedOrigin(_ origin: String?) -> Bool {
         guard let origin, !origin.isEmpty else { return true }
-        guard origin != "null" else { return false }
-        guard let host = URLComponents(string: origin)?.host?.lowercased() else { return false }
-        return host == "localhost" || host == "127.0.0.1" || host == "::1" || host == "[::1]"
+        guard origin != "null",
+              let components = URLComponents(string: origin),
+              let host = components.host?.lowercased() else { return false }
+        let isLoopback = host == "localhost" || host == "127.0.0.1" || host == "::1" || host == "[::1]"
+        return isLoopback && components.port == Int(port)
     }
 
     private func respond(to request: HTTPRequest, on conn: NWConnection) {
@@ -214,7 +216,7 @@ final class MCPServer {
             send(status: "404 Not Found", body: nil, on: conn)
             return
         }
-        guard Self.isAllowedOrigin(request.headers["origin"]) else {
+        guard isAllowedOrigin(request.headers["origin"]) else {
             send(status: "403 Forbidden", body: nil, on: conn)
             return
         }

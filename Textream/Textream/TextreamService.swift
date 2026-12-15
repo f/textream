@@ -383,8 +383,10 @@ class TextreamService: NSObject, ObservableObject {
         }
     }
 
-    func restartMCPServerIfRunning() {
-        guard mcpServer.isRunning else { return }
+    /// Called when the port changes. Checks the setting rather than the listener,
+    /// so a server that failed to start (e.g. port in use) recovers on a new port.
+    func restartMCPServerIfEnabled() {
+        guard NotchSettings.shared.mcpServerEnabled else { return }
         mcpServer.start() // start() stops the old listener first
     }
 

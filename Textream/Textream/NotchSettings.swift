@@ -528,7 +528,7 @@ class NotchSettings {
         didSet {
             UserDefaults.standard.set(Int(mcpServerPort), forKey: "mcpServerPort")
             if mcpServerPort != oldValue {
-                TextreamService.shared.restartMCPServerIfRunning()
+                TextreamService.shared.restartMCPServerIfEnabled()
             }
         }
     }
