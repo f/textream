@@ -1367,6 +1367,18 @@ struct SettingsView: View {
     // MARK: - MCP Tab
 
     @State private var showMCPAdvanced: Bool = false
+    @State private var mcpPortText: String = String(NotchSettings.shared.mcpServerPort)
+
+    private var mcpPortInput: UInt16? {
+        guard let value = UInt16(mcpPortText.trimmingCharacters(in: .whitespaces)),
+              value >= 1024, value < UInt16.max else { return nil }
+        return value
+    }
+
+    private func applyMCPPort() {
+        guard let port = mcpPortInput else { return }
+        settings.mcpServerPort = port // restarts the server if it is running
+    }
 
     private var mcpTab: some View {
         ScrollView(.vertical, showsIndicators: true) {
@@ -1412,29 +1424,27 @@ struct SettingsView: View {
                         Text("Port")
                             .font(.system(size: 13, weight: .medium))
                         HStack(spacing: 8) {
-                            TextField("Port", text: Binding(
-                                get: { String(settings.mcpServerPort) },
-                                set: { str in
-                                    if let val = UInt16(str), val >= 1024, val < UInt16.max {
-                                        settings.mcpServerPort = val
-                                    }
-                                }
-                            ))
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 80)
-
-                            Text("Restart required after change")
-                                .font(.system(size: 11))
-                                .foregroundStyle(.tertiary)
+                            TextField("Port", text: $mcpPortText)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 80)
+                                .onSubmit { applyMCPPort() }
 
                             Spacer()
 
-                            Button("Restart") {
-                                TextreamService.shared.mcpServer.start()
-                            }
-                            .controlSize(.small)
-                            .buttonStyle(.bordered)
+                            Button("Apply") { applyMCPPort() }
+                                .controlSize(.small)
+                                .buttonStyle(.bordered)
+                                .disabled(mcpPortInput == nil || mcpPortInput == settings.mcpServerPort)
                         }
+
+                        Text(mcpPortInput == nil
+                             ? "Enter a port from 1024 to 65534."
+                             : "The server restarts on the new port when you apply.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(mcpPortInput == nil ? AnyShapeStyle(.red) : AnyShapeStyle(.tertiary))
+                    }
+                    .onChange(of: settings.mcpServerPort) { _, port in
+                        mcpPortText = String(port)
                     }
                     .padding(.top, 8)
                 }

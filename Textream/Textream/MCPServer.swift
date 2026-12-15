@@ -199,8 +199,12 @@ final class MCPServer {
         }
     }
 
+    /// Requests without an Origin come from local tools (CLIs, MCP clients) and are
+    /// allowed. Browsers always send one cross-origin; only localhost pages pass.
+    /// "null" (sandboxed iframes, file:// pages) is rejected.
     private static func isAllowedOrigin(_ origin: String?) -> Bool {
-        guard let origin, !origin.isEmpty, origin != "null" else { return true }
+        guard let origin, !origin.isEmpty else { return true }
+        guard origin != "null" else { return false }
         guard let host = URLComponents(string: origin)?.host?.lowercased() else { return false }
         return host == "localhost" || host == "127.0.0.1" || host == "::1" || host == "[::1]"
     }
@@ -217,6 +221,12 @@ final class MCPServer {
         guard request.method == "POST" else {
             // No server-initiated stream and no sessions to delete.
             send(status: "405 Method Not Allowed", body: nil, extraHeaders: ["Allow: POST"], on: conn)
+            return
+        }
+        // Requiring JSON means a browser can't send a "simple" cross-origin POST
+        // (text/plain, form data) without a CORS preflight, which we never approve.
+        guard request.headers["content-type"]?.lowercased().hasPrefix("application/json") == true else {
+            send(status: "415 Unsupported Media Type", body: nil, on: conn)
             return
         }
 

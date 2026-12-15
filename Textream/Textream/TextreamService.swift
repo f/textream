@@ -383,6 +383,11 @@ class TextreamService: NSObject, ObservableObject {
         }
     }
 
+    func restartMCPServerIfRunning() {
+        guard mcpServer.isRunning else { return }
+        mcpServer.start() // start() stops the old listener first
+    }
+
     // MARK: - Director Server
 
     func updateDirectorServer() {

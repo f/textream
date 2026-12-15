@@ -525,7 +525,12 @@ class NotchSettings {
     }
 
     var mcpServerPort: UInt16 {
-        didSet { UserDefaults.standard.set(Int(mcpServerPort), forKey: "mcpServerPort") }
+        didSet {
+            UserDefaults.standard.set(Int(mcpServerPort), forKey: "mcpServerPort")
+            if mcpServerPort != oldValue {
+                TextreamService.shared.restartMCPServerIfRunning()
+            }
+        }
     }
 
     var font: NSFont {
@@ -560,8 +565,8 @@ class NotchSettings {
         let savedPinnedScreenID = UserDefaults.standard.integer(forKey: "pinnedScreenID")
         self.pinnedScreenID = UInt32(savedPinnedScreenID)
         self.floatingGlassEffect = UserDefaults.standard.object(forKey: "floatingGlassEffect") as? Bool ?? false
-        let savedOpacity = UserDefaults.standard.double(forKey: "glassOpacity")
-        self.glassOpacity = savedOpacity > 0 ? savedOpacity : 0.15
+        // 0 is a valid opacity, so tell a stored 0 apart from a missing value.
+        self.glassOpacity = UserDefaults.standard.object(forKey: "glassOpacity") as? Double ?? 0.15
         self.overlayTransparency = UserDefaults.standard.object(forKey: "overlayTransparency") as? Bool ?? false
         let savedTransparencyOpacity = UserDefaults.standard.double(forKey: "overlayTransparencyOpacity")
         self.overlayTransparencyOpacity = savedTransparencyOpacity > 0 ? savedTransparencyOpacity : 0.85

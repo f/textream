@@ -149,7 +149,7 @@ Let someone else control your teleprompter remotely. A director can write, edit,
 Let AI assistants like Claude send scripts to your teleprompter and change its settings, over the [Model Context Protocol](https://modelcontextprotocol.io).
 
 - **Enable in Settings → MCP** — Starts a local MCP server (Streamable HTTP, default port 7676) at `http://127.0.0.1:7676/mcp`.
-- **Local only** — The server listens on `127.0.0.1` only and rejects requests from non-local browser origins.
+- **Local only** — The server listens on `127.0.0.1` only. It rejects requests from non-local browser origins (including `null`) and requests that are not `application/json`, so web pages cannot reach it.
 - **Tools** — `show_text`, `get_script`, `set_script`, `get_settings`, `update_settings`.
 - **Safe script replacement** — `set_script` refuses to overwrite unsaved editor changes unless the assistant passes `discardUnsavedChanges`.
 
@@ -356,7 +356,7 @@ claude mcp add --transport http textream http://127.0.0.1:7676/mcp
 | `get_settings` | Returns appearance, guidance, reading, teleprompter window and external display settings. |
 | `update_settings` | Changes one or more settings. Values are validated, and either all are applied or none. |
 
-Server toggles (Remote, Director, MCP) and screen selection cannot be changed over MCP. The port can be changed in Settings → MCP → Advanced (`1024`–`65534`).
+Server toggles (Remote, Director, MCP) and screen selection cannot be changed over MCP. The port can be changed in Settings → MCP → Advanced (`1024`–`65534`); the server restarts on the new port when you apply it.
 
 ## Director Mode API
 
