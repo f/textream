@@ -68,6 +68,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // Start director server if enabled
         TextreamService.shared.updateDirectorServer()
 
+        // Start MCP server if enabled
+        TextreamService.shared.updateMCPServer()
+
         // Set window delegate to intercept close, disable tabs and fullscreen
         DispatchQueue.main.async {
             for window in NSApp.windows where !(window is NSPanel) {

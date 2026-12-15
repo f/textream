@@ -517,6 +517,17 @@ class NotchSettings {
         didSet { UserDefaults.standard.set(Int(directorServerPort), forKey: "directorServerPort") }
     }
 
+    var mcpServerEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(mcpServerEnabled, forKey: "mcpServerEnabled")
+            TextreamService.shared.updateMCPServer()
+        }
+    }
+
+    var mcpServerPort: UInt16 {
+        didSet { UserDefaults.standard.set(Int(mcpServerPort), forKey: "mcpServerPort") }
+    }
+
     var font: NSFont {
         fontFamilyPreset.font(size: fontSizePreset.pointSize)
     }
@@ -585,5 +596,8 @@ class NotchSettings {
         self.directorModeEnabled = UserDefaults.standard.object(forKey: "directorModeEnabled") as? Bool ?? false
         let savedDirectorPort = UserDefaults.standard.integer(forKey: "directorServerPort")
         self.directorServerPort = (1024..<Int(UInt16.max)).contains(savedDirectorPort) ? UInt16(savedDirectorPort) : 7575
+        self.mcpServerEnabled = UserDefaults.standard.object(forKey: "mcpServerEnabled") as? Bool ?? false
+        let savedMCPPort = UserDefaults.standard.integer(forKey: "mcpServerPort")
+        self.mcpServerPort = (1024..<Int(UInt16.max)).contains(savedMCPPort) ? UInt16(savedMCPPort) : MCPServer.defaultPort
     }
 }
