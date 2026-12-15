@@ -855,6 +855,7 @@ struct WordFlowLayout: View {
             return Text(item.word + " ")
                 .font(item.isAnnotation ? Font(font).italic() : Font(font))
                 .foregroundStyle(uniformColor)
+                .fixedSize(horizontal: true, vertical: false)
                 .background(
                     GeometryReader { wordGeo in
                         Color.clear.preference(
@@ -878,6 +879,7 @@ struct WordFlowLayout: View {
             return Text(item.word + " ")
                 .font(Font(font).italic())
                 .foregroundStyle(annotationColor)
+                .fixedSize(horizontal: true, vertical: false)
                 .background(
                     GeometryReader { wordGeo in
                         Color.clear.preference(
@@ -904,6 +906,7 @@ struct WordFlowLayout: View {
             .font(Font(font))
             .foregroundStyle(wordColor)
             .underline(isCurrentWord, color: wordColor)
+            .fixedSize(horizontal: true, vertical: false)
             .background(
                 GeometryReader { wordGeo in
                     Color.clear.preference(
@@ -942,7 +945,6 @@ struct WordFlowLayout: View {
     private func buildLines(items: [WordItem]) -> [[WordItem]] {
         var lines: [[WordItem]] = [[]]
         var currentLineWidth: CGFloat = 0
-        let spaceWidth = (" " as NSString).size(withAttributes: [.font: font]).width
 
         for item in items {
             if paragraphBreakBeforeWordIndices.contains(item.id),
@@ -950,8 +952,12 @@ struct WordFlowLayout: View {
                 lines.append([])
                 currentLineWidth = 0
             }
-            let wordWidth = (item.word as NSString).size(withAttributes: [.font: font]).width + spaceWidth
-            if currentLineWidth + wordWidth > containerWidth && !lines[lines.count - 1].isEmpty {
+            // Measure the string as it is drawn, word and space together: measured
+            // alone, CJK punctuation at the end of a string is trimmed to about half
+            // its width. Round up, as SwiftUI does when it lays the word out.
+            let wordWidth = ceil(((item.word + " ") as NSString).size(withAttributes: [.font: font]).width)
+            // Leave a few points spare for cues, which are drawn in italics.
+            if currentLineWidth + wordWidth > containerWidth - 4 && !lines[lines.count - 1].isEmpty {
                 lines.append([])
                 currentLineWidth = 0
             }
