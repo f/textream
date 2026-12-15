@@ -517,6 +517,22 @@ class NotchSettings {
         didSet { UserDefaults.standard.set(Int(directorServerPort), forKey: "directorServerPort") }
     }
 
+    var mcpServerEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(mcpServerEnabled, forKey: "mcpServerEnabled")
+            TextreamService.shared.updateMCPServer()
+        }
+    }
+
+    var mcpServerPort: UInt16 {
+        didSet {
+            UserDefaults.standard.set(Int(mcpServerPort), forKey: "mcpServerPort")
+            if mcpServerPort != oldValue {
+                TextreamService.shared.restartMCPServerIfEnabled()
+            }
+        }
+    }
+
     var font: NSFont {
         fontFamilyPreset.font(size: fontSizePreset.pointSize)
     }
@@ -549,8 +565,8 @@ class NotchSettings {
         let savedPinnedScreenID = UserDefaults.standard.integer(forKey: "pinnedScreenID")
         self.pinnedScreenID = UInt32(savedPinnedScreenID)
         self.floatingGlassEffect = UserDefaults.standard.object(forKey: "floatingGlassEffect") as? Bool ?? false
-        let savedOpacity = UserDefaults.standard.double(forKey: "glassOpacity")
-        self.glassOpacity = savedOpacity > 0 ? savedOpacity : 0.15
+        // 0 is a valid opacity, so tell a stored 0 apart from a missing value.
+        self.glassOpacity = UserDefaults.standard.object(forKey: "glassOpacity") as? Double ?? 0.15
         self.overlayTransparency = UserDefaults.standard.object(forKey: "overlayTransparency") as? Bool ?? false
         let savedTransparencyOpacity = UserDefaults.standard.double(forKey: "overlayTransparencyOpacity")
         self.overlayTransparencyOpacity = savedTransparencyOpacity > 0 ? savedTransparencyOpacity : 0.85
@@ -585,5 +601,8 @@ class NotchSettings {
         self.directorModeEnabled = UserDefaults.standard.object(forKey: "directorModeEnabled") as? Bool ?? false
         let savedDirectorPort = UserDefaults.standard.integer(forKey: "directorServerPort")
         self.directorServerPort = (1024..<Int(UInt16.max)).contains(savedDirectorPort) ? UInt16(savedDirectorPort) : 7575
+        self.mcpServerEnabled = UserDefaults.standard.object(forKey: "mcpServerEnabled") as? Bool ?? false
+        let savedMCPPort = UserDefaults.standard.integer(forKey: "mcpServerPort")
+        self.mcpServerPort = (1024..<Int(UInt16.max)).contains(savedMCPPort) ? UInt16(savedMCPPort) : MCPServer.defaultPort
     }
 }

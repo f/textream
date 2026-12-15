@@ -17,6 +17,7 @@ class TextreamService: NSObject, ObservableObject {
     let externalDisplayController = ExternalDisplayController()
     let browserServer = BrowserServer()
     let directorServer = DirectorServer()
+    let mcpServer = MCPServer()
     var onOverlayDismissed: (() -> Void)?
     var launchedExternally = false
     @Published var directorIsReading = false
@@ -368,6 +369,25 @@ class TextreamService: NSObject, ObservableObject {
         } else {
             browserServer.stop()
         }
+    }
+
+    // MARK: - MCP Server
+
+    func updateMCPServer() {
+        if NotchSettings.shared.mcpServerEnabled {
+            if !mcpServer.isRunning {
+                mcpServer.start()
+            }
+        } else {
+            mcpServer.stop()
+        }
+    }
+
+    /// Called when the port changes. Checks the setting rather than the listener,
+    /// so a server that failed to start (e.g. port in use) recovers on a new port.
+    func restartMCPServerIfEnabled() {
+        guard NotchSettings.shared.mcpServerEnabled else { return }
+        mcpServer.start() // start() stops the old listener first
     }
 
     // MARK: - Director Server

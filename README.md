@@ -144,6 +144,17 @@ Let someone else control your teleprompter remotely. A director can write, edit,
 - **Editor disabled** — When director mode is active, the macOS editor is replaced with a QR code overlay so the director has full control.
 - **QR code** — Scan or share the QR code from Settings or the editor overlay to connect the director instantly.
 
+### MCP Server
+
+Let AI assistants like Claude send scripts to your teleprompter and change its settings, over the [Model Context Protocol](https://modelcontextprotocol.io).
+
+- **Enable in Settings → MCP** — Starts a local MCP server (Streamable HTTP, default port 7676) at `http://127.0.0.1:7676/mcp`.
+- **Local only** — The server listens on `127.0.0.1` only. It rejects requests from non-local browser origins (including `null`) and requests that are not `application/json`, so web pages cannot reach it.
+- **Tools** — `show_text`, `get_script`, `set_script`, `get_settings`, `update_settings`.
+- **Safe script replacement** — `set_script` refuses to overwrite unsaved editor changes unless the assistant passes `discardUnsavedChanges`.
+
+See [MCP Server](#mcp-server-1) below for setup.
+
 ### File Support
 
 - **PowerPoint notes import** — Drop a .pptx file to extract presenter notes as pages. For Keynote or Google Slides, export to PowerPoint first.
@@ -292,6 +303,7 @@ Textream/
 │   ├── MarqueeTextView.swift          # Word flow layout and highlighting
 │   ├── BrowserServer.swift            # Remote connection HTTP + WebSocket server
 │   ├── DirectorServer.swift           # Director mode HTTP + WebSocket server
+│   ├── MCPServer.swift                # Local MCP server (tools for AI assistants)
 │   ├── PresentationNotesExtractor.swift # PPTX presenter notes extraction
 │   ├── UpdateChecker.swift            # GitHub release update checker
 │   └── Assets.xcassets/               # macOS app icon and colors
@@ -310,6 +322,41 @@ textream://read?text=Hello%20world
 ```
 
 It also registers as a macOS Service, so you can select text in any app and send it to Textream via the Services menu.
+
+## MCP Server
+
+Turn on **Settings → MCP**, then add the server to your client.
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http textream http://127.0.0.1:7676/mcp
+```
+
+**Claude Desktop and other stdio-only clients** — bridge with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
+
+```json
+{
+  "mcpServers": {
+    "textream": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://127.0.0.1:7676/mcp"]
+    }
+  }
+}
+```
+
+### Tools
+
+| Tool | What it does |
+|------|--------------|
+| `show_text` | Shows the given text on the teleprompter and starts it. The editor is not changed. |
+| `get_script` | Returns the editor pages, the selected page, whether there are unsaved changes and whether the teleprompter is showing. |
+| `set_script` | Replaces the editor pages. Fails on unsaved changes unless `discardUnsavedChanges` is `true`. `startReading` starts from the first page. |
+| `get_settings` | Returns appearance, guidance, reading, teleprompter window and external display settings. |
+| `update_settings` | Changes one or more settings. Values are validated, and either all are applied or none. |
+
+Server toggles (Remote, Director, MCP) and screen selection cannot be changed over MCP. The port can be changed in Settings → MCP → Advanced (`1024`–`65534`); the server restarts on the new port when you apply it.
 
 ## Director Mode API
 

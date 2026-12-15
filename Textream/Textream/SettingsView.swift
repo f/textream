@@ -350,7 +350,7 @@ struct NotchPreviewContent: View {
 // MARK: - Settings Tabs
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case appearance, guidance, reading, teleprompter, external, browser, director
+    case appearance, guidance, reading, teleprompter, external, browser, director, mcp
 
     var id: String { rawValue }
 
@@ -363,6 +363,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .external:   return "External"
         case .browser:    return "Remote"
         case .director:   return "Director"
+        case .mcp:        return "MCP"
         }
     }
 
@@ -375,6 +376,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .external:   return "rectangle.on.rectangle"
         case .browser:    return "antenna.radiowaves.left.and.right"
         case .director:   return "megaphone"
+        case .mcp:        return "sparkles"
         }
     }
 }
@@ -455,6 +457,8 @@ struct SettingsView: View {
                     browserTab
                 case .director:
                     directorTab
+                case .mcp:
+                    mcpTab
                 }
 
                 Divider()
@@ -1360,6 +1364,126 @@ struct SettingsView: View {
         .onAppear { localIP = BrowserServer.localIPAddress() ?? "localhost" }
     }
 
+    // MARK: - MCP Tab
+
+    @State private var showMCPAdvanced: Bool = false
+    @State private var mcpPortText: String = String(NotchSettings.shared.mcpServerPort)
+
+    private var mcpPortInput: UInt16? {
+        guard let value = UInt16(mcpPortText.trimmingCharacters(in: .whitespaces)),
+              value >= 1024, value < UInt16.max else { return nil }
+        return value
+    }
+
+    private func applyMCPPort() {
+        guard let port = mcpPortInput else { return }
+        settings.mcpServerPort = port // restarts the server if it is running
+    }
+
+    private var mcpTab: some View {
+        ScrollView(.vertical, showsIndicators: true) {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Let AI assistants like Claude send scripts to Textream and change its settings, over the Model Context Protocol. The server only accepts connections from this Mac.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+
+            Toggle(isOn: $settings.mcpServerEnabled) {
+                Text("Enable MCP Server")
+                    .font(.system(size: 13, weight: .medium))
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+
+            if settings.mcpServerEnabled {
+                Divider()
+
+                let url = TextreamService.shared.mcpServer.endpointURL
+
+                copyableField(title: "Server URL", value: url)
+                copyableField(
+                    title: "Claude Code",
+                    value: "claude mcp add --transport http textream \(url)"
+                )
+                copyableField(
+                    title: "Claude Desktop and other stdio clients",
+                    value: "npx -y mcp-remote \(url)"
+                )
+
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                    Text("Tools: show_text, get_script, set_script, get_settings, update_settings. Replacing a script with unsaved changes needs explicit confirmation.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                DisclosureGroup("Advanced", isExpanded: $showMCPAdvanced) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Port")
+                            .font(.system(size: 13, weight: .medium))
+                        HStack(spacing: 8) {
+                            TextField("Port", text: $mcpPortText)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 80)
+                                .onSubmit { applyMCPPort() }
+
+                            Spacer()
+
+                            Button("Apply") { applyMCPPort() }
+                                .controlSize(.small)
+                                .buttonStyle(.bordered)
+                                .disabled(mcpPortInput == nil || mcpPortInput == settings.mcpServerPort)
+                        }
+
+                        Text(mcpPortInput == nil
+                             ? "Enter a port from 1024 to 65534."
+                             : "The server restarts on the new port when you apply.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(mcpPortInput == nil ? AnyShapeStyle(.red) : AnyShapeStyle(.tertiary))
+                    }
+                    .onChange(of: settings.mcpServerPort) { _, port in
+                        mcpPortText = String(port)
+                    }
+                    .padding(.top, 8)
+                }
+                .font(.system(size: 13, weight: .medium))
+            }
+        }
+        .padding(16)
+        }
+    }
+
+    private func copyableField(title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Text(value)
+                    .font(.system(size: 11, design: .monospaced))
+                    .textSelection(.enabled)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(value, forType: .string)
+                } label: {
+                    Image(systemName: "doc.on.doc")
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.primary.opacity(0.05))
+            )
+        }
+    }
+
     // MARK: - Director Tab
 
     @State private var directorLocalIP: String = BrowserServer.localIPAddress() ?? "localhost"
@@ -1607,6 +1731,8 @@ struct SettingsView: View {
         settings.browserServerPort = 7373
         settings.directorModeEnabled = false
         settings.directorServerPort = 7575
+        settings.mcpServerEnabled = false
+        settings.mcpServerPort = MCPServer.defaultPort
     }
 
     private func refreshScreens() {
