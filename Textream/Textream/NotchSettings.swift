@@ -473,11 +473,23 @@ class NotchSettings {
         externalPaddingRight = Self.externalHorizontalPaddingDefault
     }
 
+    /// Slider steps produce values like 0.0800000001, so compare with a tolerance.
+    private static func isClose(_ a: Double, _ b: Double) -> Bool {
+        abs(a - b) < 0.001
+    }
+
     var isExternalPaddingDefault: Bool {
-        externalPaddingTop == Self.externalVerticalPaddingDefault
-            && externalPaddingBottom == Self.externalVerticalPaddingDefault
-            && externalPaddingLeft == Self.externalHorizontalPaddingDefault
-            && externalPaddingRight == Self.externalHorizontalPaddingDefault
+        Self.isClose(externalPaddingTop, Self.externalVerticalPaddingDefault)
+            && Self.isClose(externalPaddingBottom, Self.externalVerticalPaddingDefault)
+            && Self.isClose(externalPaddingLeft, Self.externalHorizontalPaddingDefault)
+            && Self.isClose(externalPaddingRight, Self.externalHorizontalPaddingDefault)
+    }
+
+    var isExternalTextLayoutDefault: Bool {
+        Self.isClose(externalTextAreaWidth, Self.externalTextAreaMaxScale)
+            && Self.isClose(externalTextAreaHeight, Self.externalTextAreaMaxScale)
+            && Self.isClose(externalFontScale, 1)
+            && isExternalPaddingDefault
     }
 
     /// Multiplier applied to the automatic font size on the external display.

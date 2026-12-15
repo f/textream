@@ -1254,10 +1254,7 @@ struct SettingsView: View {
                         settings.resetExternalPadding()
                     }
                     .controlSize(.small)
-                    .disabled(settings.externalTextAreaWidth == NotchSettings.externalTextAreaMaxScale
-                              && settings.externalTextAreaHeight == NotchSettings.externalTextAreaMaxScale
-                              && settings.externalFontScale == 1
-                              && settings.isExternalPaddingDefault)
+                    .disabled(settings.isExternalTextLayoutDefault)
                 }
 
                 Text("Size of the text area on the external display, relative to the screen. Useful for iPads in a prompter hood or rigs with a smaller visible area. Font size is relative to the automatic size for the text area. Top/bottom padding is relative to the text area height, left/right to its width.")
