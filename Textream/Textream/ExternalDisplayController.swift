@@ -363,9 +363,6 @@ struct ExternalDisplayView: View {
             }
             .padding(insets)
             .frame(width: areaWidth, height: areaHeight)
-            .offset(y: usesExternalTextArea
-                ? (screenGeo.size.height - areaHeight) * (appliedLayout.verticalPosition - 0.5)
-                : 0)
             .frame(width: screenGeo.size.width, height: screenGeo.size.height)
         }
     }
@@ -443,7 +440,6 @@ private struct ExternalTextLayout: Equatable {
     var width: Double
     var height: Double
     var fontScale: Double
-    var verticalPosition: Double
     var paddingTop: Double
     var paddingBottom: Double
     var paddingLeft: Double
@@ -455,7 +451,6 @@ private struct ExternalTextLayout: Equatable {
             width: settings.externalTextAreaWidth,
             height: settings.externalTextAreaHeight,
             fontScale: settings.externalFontScale,
-            verticalPosition: settings.externalTextAreaVerticalPosition,
             paddingTop: settings.externalPaddingTop,
             paddingBottom: settings.externalPaddingBottom,
             paddingLeft: settings.externalPaddingLeft,
