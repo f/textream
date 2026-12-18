@@ -56,7 +56,8 @@ class ExternalDisplayController {
             content: overlayContent,
             speechRecognizer: speechRecognizer,
             mirrorAxis: mirrorAxis,
-            handlesAutoNextPage: false
+            handlesAutoNextPage: false,
+            usesExternalTextArea: true
         )
 
         let hostingView = NSHostingView(rootView: content)
@@ -119,6 +120,11 @@ struct ExternalDisplayView: View {
     @Bindable var speechRecognizer: SpeechRecognizer
     let mirrorAxis: MirrorAxis?
     let handlesAutoNextPage: Bool
+    /// When true, the text area is sized by the External settings' width/height.
+    var usesExternalTextArea: Bool = false
+    /// Text area size actually applied to the layout. Lags behind the settings
+    /// slightly so dragging a slider doesn't re-lay out the whole script on every tick.
+    @State private var appliedLayout = ExternalTextLayout.current
 
     private var words: [String] { content.words }
     private var totalCharCount: Int { content.totalCharCount }
@@ -208,6 +214,11 @@ struct ExternalDisplayView: View {
                     .padding(.trailing, 40)
             }
         }
+        .background {
+            if usesExternalTextArea {
+                ExternalTextLayoutObserver(applied: $appliedLayout)
+            }
+        }
         .scaleEffect(x: mirrorAxis?.scaleX ?? 1, y: mirrorAxis?.scaleY ?? 1)
         .animation(.easeInOut(duration: 0.5), value: isDone)
         .onChange(of: isDone) { _, done in
@@ -246,9 +257,24 @@ struct ExternalDisplayView: View {
     }
 
     private var prompterView: some View {
-        GeometryReader { geo in
-            let fontSize = max(48, min(96, geo.size.width / 14))
-            let hPad = max(40, geo.size.width * 0.08)
+        let widthScale = usesExternalTextArea ? appliedLayout.width : 1
+        let heightScale = usesExternalTextArea ? appliedLayout.height : 1
+        let fontScale = usesExternalTextArea ? appliedLayout.fontScale : 1
+
+        return GeometryReader { screenGeo in
+            let areaWidth = screenGeo.size.width * widthScale
+            let areaHeight = screenGeo.size.height * heightScale
+            let autoFontSize = max(usesExternalTextArea ? 24 : 48, min(96, areaWidth / 14))
+            let fontSize = autoFontSize * fontScale
+            let hPad: CGFloat = usesExternalTextArea ? 0 : max(40, areaWidth * 0.08)
+            let insets = usesExternalTextArea
+                ? EdgeInsets(
+                    top: areaHeight * appliedLayout.paddingTop,
+                    leading: areaWidth * appliedLayout.paddingLeft,
+                    bottom: areaHeight * appliedLayout.paddingBottom,
+                    trailing: areaWidth * appliedLayout.paddingRight
+                )
+                : EdgeInsets()
 
             VStack(spacing: 0) {
                 Spacer().frame(height: 20)
@@ -333,8 +359,14 @@ struct ExternalDisplayView: View {
                     }
                 }
                 .padding(.horizontal, hPad)
-                .padding(.bottom, 40)
+                .padding(.bottom, heightScale < 1 ? 16 : 40)
             }
+            .padding(insets)
+            .frame(width: areaWidth, height: areaHeight)
+            .offset(y: usesExternalTextArea
+                ? (screenGeo.size.height - areaHeight) * (appliedLayout.verticalPosition - 0.5)
+                : 0)
+            .frame(width: screenGeo.size.width, height: screenGeo.size.height)
         }
     }
 
@@ -403,5 +435,49 @@ struct ExternalDisplayView: View {
         countdownTimer?.invalidate()
         countdownTimer = nil
         countdownRemaining = 0
+    }
+}
+
+/// Text area size and font scale for the external display.
+private struct ExternalTextLayout: Equatable {
+    var width: Double
+    var height: Double
+    var fontScale: Double
+    var verticalPosition: Double
+    var paddingTop: Double
+    var paddingBottom: Double
+    var paddingLeft: Double
+    var paddingRight: Double
+
+    static var current: ExternalTextLayout {
+        let settings = NotchSettings.shared
+        return ExternalTextLayout(
+            width: settings.externalTextAreaWidth,
+            height: settings.externalTextAreaHeight,
+            fontScale: settings.externalFontScale,
+            verticalPosition: settings.externalTextAreaVerticalPosition,
+            paddingTop: settings.externalPaddingTop,
+            paddingBottom: settings.externalPaddingBottom,
+            paddingLeft: settings.externalPaddingLeft,
+            paddingRight: settings.externalPaddingRight
+        )
+    }
+}
+
+/// Watches the external text layout settings in its own tiny view (so slider ticks
+/// don't invalidate the prompter body) and applies them after a short pause.
+private struct ExternalTextLayoutObserver: View {
+    @Binding var applied: ExternalTextLayout
+
+    var body: some View {
+        let target = ExternalTextLayout.current
+        Color.clear
+            .frame(width: 0, height: 0)
+            .task(id: target) {
+                guard target != applied else { return }
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+                applied = target
+            }
     }
 }
