@@ -1251,6 +1251,7 @@ struct SettingsView: View {
                         settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
                         settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
                         settings.externalFontScale = 1
+                        settings.externalTextAreaVerticalPosition = 0.5
                         settings.resetExternalPadding()
                     }
                     .controlSize(.small)
@@ -1263,6 +1264,17 @@ struct SettingsView: View {
 
                 externalTextAreaSlider(title: "Width", value: $settings.externalTextAreaWidth)
                 externalTextAreaSlider(title: "Height", value: $settings.externalTextAreaHeight)
+                externalTextAreaSlider(
+                    title: "Vertical Position",
+                    value: $settings.externalTextAreaVerticalPosition,
+                    range: 0...1
+                )
+                .disabled(settings.externalTextAreaHeight >= NotchSettings.externalTextAreaMaxScale - 0.001)
+                if settings.externalTextAreaHeight >= NotchSettings.externalTextAreaMaxScale - 0.001 {
+                    Text("Reduce Height below 100% to move the text area up or down.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
                 externalTextAreaSlider(
                     title: "Font Size",
                     value: $settings.externalFontScale,
@@ -1672,6 +1684,7 @@ struct SettingsView: View {
         settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
         settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
         settings.externalFontScale = 1
+        settings.externalTextAreaVerticalPosition = 0.5
         settings.resetExternalPadding()
         settings.listeningMode = .wordTracking
         settings.scrollSpeed = 3

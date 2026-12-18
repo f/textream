@@ -446,6 +446,12 @@ class NotchSettings {
         didSet { UserDefaults.standard.set(externalTextAreaHeight, forKey: "externalTextAreaHeight") }
     }
 
+    /// Vertical placement of the text area in the free space on the external
+    /// display: 0 = top, 0.5 = centered, 1 = bottom.
+    var externalTextAreaVerticalPosition: Double {
+        didSet { UserDefaults.standard.set(externalTextAreaVerticalPosition, forKey: "externalTextAreaVerticalPosition") }
+    }
+
     static let externalFontScaleRange: ClosedRange<Double> = 0.5...2.0
     static let externalPaddingRange: ClosedRange<Double> = 0...0.25
     static let externalHorizontalPaddingDefault: Double = 0.08
@@ -489,6 +495,7 @@ class NotchSettings {
         Self.isClose(externalTextAreaWidth, Self.externalTextAreaMaxScale)
             && Self.isClose(externalTextAreaHeight, Self.externalTextAreaMaxScale)
             && Self.isClose(externalFontScale, 1)
+            && Self.isClose(externalTextAreaVerticalPosition, 0.5)
             && isExternalPaddingDefault
     }
 
@@ -626,6 +633,8 @@ class NotchSettings {
         self.externalTextAreaWidth = Self.clampedExternalScale(UserDefaults.standard.object(forKey: "externalTextAreaWidth") as? Double)
         self.externalTextAreaHeight = Self.clampedExternalScale(UserDefaults.standard.object(forKey: "externalTextAreaHeight") as? Double)
         let savedFontScale = UserDefaults.standard.object(forKey: "externalFontScale") as? Double ?? 1
+        let savedVerticalPosition = UserDefaults.standard.object(forKey: "externalTextAreaVerticalPosition") as? Double ?? 0.5
+        self.externalTextAreaVerticalPosition = min(1, max(0, savedVerticalPosition))
         self.externalPaddingTop = Self.clampedExternalPadding(forKey: "externalPaddingTop", default: Self.externalVerticalPaddingDefault)
         self.externalPaddingBottom = Self.clampedExternalPadding(forKey: "externalPaddingBottom", default: Self.externalVerticalPaddingDefault)
         self.externalPaddingLeft = Self.clampedExternalPadding(forKey: "externalPaddingLeft", default: Self.externalHorizontalPaddingDefault)
