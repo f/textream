@@ -7,7 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A20000000000000000000003 /* TranscribeCpp in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000002 /* TranscribeCpp */; };
+		CC1000000000000000000002 = {isa = PBXBuildFile; fileRef = CC0000000000000000000002; };
+		CC1000000000000000000001 = {isa = PBXBuildFile; fileRef = CC0000000000000000000001; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -21,6 +22,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CC0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Textream/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CC0000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Textream/Assets.xcassets; sourceTree = "<group>"; };
 		446966B42F37E47300AF141F /* Textream.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Textream.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000001 /* TextreamiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TextreamiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000002 /* TextreamiOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TextreamiOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -29,7 +32,7 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		446966B62F37E47300AF141F /* Textream */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Textream;
+			path = Textream/VoiceReplacement;
 			sourceTree = "<group>";
 		};
 		A10000000000000000000003 /* TextreamiOS */ = {
@@ -49,7 +52,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A20000000000000000000003 /* TranscribeCpp in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -73,6 +75,8 @@
 		446966AB2F37E47300AF141F = {
 			isa = PBXGroup;
 			children = (
+				CC0000000000000000000002,
+				CC0000000000000000000001,
 				446966B62F37E47300AF141F /* Textream */,
 				A10000000000000000000003 /* TextreamiOS */,
 				A10000000000000000000004 /* TextreamiOSTests */,
@@ -110,7 +114,6 @@
 			);
 			name = Textream;
 			packageProductDependencies = (
-				A20000000000000000000002 /* TranscribeCpp */,
 			);
 			productName = Textream;
 			productReference = 446966B42F37E47300AF141F /* Textream.app */;
@@ -193,7 +196,6 @@
 			mainGroup = 446966AB2F37E47300AF141F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				A20000000000000000000001 /* XCLocalSwiftPackageReference "Vendor/TranscribeCpp" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 446966B52F37E47300AF141F /* Products */;
@@ -212,6 +214,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CC1000000000000000000002,
+				CC1000000000000000000001,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -396,30 +400,31 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CODE_SIGN_ENTITLEMENTS = Textream/Textream.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "Textream/Textream-DeveloperID.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 4;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RJA7656U34;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Textream;
+				INFOPLIST_FILE = VoiceInfo.plist;
+				EXECUTABLE_NAME = TextreamVoice;
+				INFOPLIST_KEY_CFBundleDisplayName = "Textream Voice";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Fatih Kadir Akın";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Textream lets nearby devices view or control your teleprompter over your local network.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Textream needs microphone access to listen to your speech and highlight words as you read them.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Textream uses Apple's speech-recognition service to follow along as you read and highlight the current word. Microphone audio may be processed by Apple.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Textream Voice uses the microphone for dictation and local speaker profiles.";
+				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "Textream Voice captures audio played by your Mac when you select Computer audio for dictation or speaker profiles.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Apple Speech may process the selected audio remotely to transcribe dictation.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.8.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fka.textream;
+				PRODUCT_BUNDLE_IDENTIFIER = local.stramwill.textream.dictation;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -448,19 +453,20 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Textream;
+				INFOPLIST_FILE = VoiceInfo.plist;
+				EXECUTABLE_NAME = TextreamVoice;
+				INFOPLIST_KEY_CFBundleDisplayName = "Textream Voice";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Fatih Kadir Akın";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Textream lets nearby devices view or control your teleprompter over your local network.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Textream needs microphone access to listen to your speech and highlight words as you read them.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Textream uses Apple's speech-recognition service to follow along as you read and highlight the current word. Microphone audio may be processed by Apple.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Textream Voice uses the microphone for dictation and local speaker profiles.";
+				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "Textream Voice captures audio played by your Mac when you select Computer audio for dictation or speaker profiles.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Apple Speech may process the selected audio remotely to transcribe dictation.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.8.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fka.textream;
+				PRODUCT_BUNDLE_IDENTIFIER = local.stramwill.textream.dictation;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -548,14 +554,15 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Textream;
+				INFOPLIST_FILE = VoiceInfo.plist;
+				EXECUTABLE_NAME = TextreamVoice;
+				INFOPLIST_KEY_CFBundleDisplayName = "Textream Voice";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Fatih Kadir Akın";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Textream lets nearby devices view or control your teleprompter over your local network.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Textream needs microphone access to listen to your speech and highlight words as you read them.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Textream uses Apple's speech-recognition service to follow along as you read and highlight the current word. Microphone audio may be processed by Apple.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Textream Voice uses the microphone for dictation and local speaker profiles.";
+				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "Textream Voice captures audio played by your Mac when you select Computer audio for dictation or speaker profiles.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Apple Speech may process the selected audio remotely to transcribe dictation.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -817,19 +824,7 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		A20000000000000000000001 /* XCLocalSwiftPackageReference "Vendor/TranscribeCpp" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Vendor/TranscribeCpp;
-		};
-/* End XCLocalSwiftPackageReference section */
 
-/* Begin XCSwiftPackageProductDependency section */
-		A20000000000000000000002 /* TranscribeCpp */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TranscribeCpp;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 446966AC2F37E47300AF141F /* Project object */;
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Textream Voice</string>
+	<key>CFBundleExecutable</key>
+	<string>TextreamVoice</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.stramwill.textream.dictation</string>
+	<key>CFBundleName</key>
+	<string>Textream Voice</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.9.0</string>
+	<key>CFBundleVersion</key>
+	<string>5</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Textream Voice uses the microphone for dictation and local speaker profiles.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Textream Voice captures audio played by your Mac when you select Computer audio for dictation or speaker profiles.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Apple Speech may process the selected audio remotely to transcribe dictation.</string>
+</dict>
+</plist>
