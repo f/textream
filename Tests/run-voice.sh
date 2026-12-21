@@ -49,6 +49,23 @@ app() {
     [[ "$(plutil -extract CFBundleShortVersionString raw "$bundle/Contents/Info.plist")" =~ ^[0-9.]+$ ]]
     [[ "$(plutil -extract TextreamVoiceUI raw "$bundle/Contents/Info.plist")" == true ]]
     echo "Voice app, frameworks and signature verified"
+    restores
+}
+
+# A failed replacement must leave the previous app in place. Stand-ins replace the compiler
+# and make the last move fail.
+restores() {
+    local bin="$tmp/bin" output="$tmp/restore"
+    mkdir -p "$bin" "$output/Textream Voice.app"
+    echo previous > "$output/Textream Voice.app/marker"
+    printf '#!/bin/bash\ncp /usr/bin/true "${@: -1}"\n' > "$bin/xcrun"
+    printf '#!/bin/bash\nif [[ "${@: -1}" == */ ]]; then echo refused > "%s/refused"; exit 1; fi\nexec /bin/mv "$@"\n' "$tmp" > "$bin/mv"
+    chmod +x "$bin"/*
+    if PATH="$bin:$PATH" SIGNING_IDENTITY=- VOICE_OUTPUT_DIR="$output" Textream/build-voice.sh >/dev/null 2>&1; then exit 1; fi
+    test -f "$tmp/refused"
+    grep -q previous "$output/Textream Voice.app/marker"
+    [[ "$(ls "$output")" == "Textream Voice.app" ]]
+    echo "Failed replacement keeps the previous app"
 }
 
 if [[ $# -gt 0 ]]; then "$1"; else check; package; app; fi

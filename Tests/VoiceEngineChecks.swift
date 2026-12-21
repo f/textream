@@ -1,4 +1,5 @@
 import AVFoundation
+import Carbon.HIToolbox
 import Foundation
 
 private final class FakeCapture: VoiceCapture {
@@ -108,6 +109,7 @@ private struct NoSelection: SelectionAccess {
         profiles()
         try models()
         channels()
+        shortcuts()
         try await lanes()
         try await sessions()
         try await lateText()
@@ -200,6 +202,28 @@ private struct NoSelection: SelectionAccess {
         precondition(store.drain() == silent, "Voice processing delivers the clean voice on the first channel")
     }
 
+    static func shortcuts() {
+        // A combination nobody uses. The event stays inside this process.
+        let keys = KeyShortcut(keyCode: UInt32(kVK_F20), modifiers: UInt32(controlKey | optionKey | cmdKey | shiftKey))
+        func press() -> OSStatus {
+            var event: EventRef?
+            CreateEvent(nil, OSType(kEventClassKeyboard), UInt32(kEventHotKeyReleased), 0, EventAttributes(kEventAttributeNone), &event)
+            var id = EventHotKeyID(signature: 0x54525643, id: 1)
+            SetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), MemoryLayout<EventHotKeyID>.size, &id)
+            defer { ReleaseEvent(event) }
+            return SendEventToEventTarget(event, GetApplicationEventTarget())
+        }
+        var count = 0
+        var shortcut: DictationShortcut? = DictationShortcut { count += 1 }
+        precondition(shortcut!.register(keys) && press() == noErr && count == 1)
+        shortcut = nil
+        precondition(press() == OSStatus(eventNotHandledErr) && count == 1, "A released shortcut must not be called")
+        shortcut = DictationShortcut { count += 10 }
+        precondition(shortcut!.register(keys) && press() == noErr && count == 11, "The keys must be free again")
+        shortcut!.unregister()
+        precondition(press() == OSStatus(eventNotHandledErr) && count == 11)
+    }
+
     static func lanes() async throws {
         var open = [String: FakeLane]()
         let speech = LaneTranscriber(grace: .milliseconds(100)) { language, _ in
@@ -230,6 +254,14 @@ private struct NoSelection: SelectionAccess {
         open["tr-TR"]!.fail()
         open["en-US"]!.finish("Boo jump lay door.", 0.2)
         precondition(results.last == "Bu cümle doğru yazıldı.")
+
+        // Live text of another language must not take the advantage of the previous winner.
+        try begin()
+        open["en-US"]!.hear("Hello")
+        precondition(speech.activeLanguage == "en-US")
+        open["en-US"]!.finish("Hello", 0.80)
+        open["tr-TR"]!.finish("Merhaba", 0.79)
+        precondition(results.last == "Merhaba" && speech.activeLanguage == "tr-TR", "Near ties must keep the previous language")
 
         // A stalled lane must not hold back a finished one.
         try begin()

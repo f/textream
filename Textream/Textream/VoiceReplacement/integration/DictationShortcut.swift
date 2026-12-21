@@ -3,20 +3,48 @@ import Carbon.HIToolbox
 
 /// Registers one shortcut, without monitoring other applications' keystrokes.
 final class DictationShortcut {
-    private var hotKey: EventHotKeyRef?
-    private var handler: EventHandlerRef?
-    private var layoutObserver: (any NSObjectProtocol)?
+    /// What the system holds. Its callback gets this object, which lives until it is removed,
+    /// so a shortcut that is released while registered is never called.
+    private final class Registration {
+        weak var owner: DictationShortcut?
+        var hotKey: EventHotKeyRef?
+        var handler: EventHandlerRef?
+        var layoutObserver: (any NSObjectProtocol)?
+
+        func remove() {
+            if let hotKey { UnregisterEventHotKey(hotKey) }
+            if let handler { RemoveEventHandler(handler) }
+            if let layoutObserver { DistributedNotificationCenter.default().removeObserver(layoutObserver) }
+            hotKey = nil
+            handler = nil
+            layoutObserver = nil
+        }
+    }
+
+    private let registration = Registration()
     private var shortcut: KeyShortcut?
     private let action: () -> Void
     /// Reports a result when the keyboard layout moves the default key.
     var onLayoutChange: ((Bool) -> Void)?
 
-    init(_ action: @escaping () -> Void) { self.action = action }
+    init(_ action: @escaping () -> Void) {
+        self.action = action
+        registration.owner = self
+    }
+
+    deinit {
+        let registration = registration
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { registration.remove() }
+        } else {
+            Task { @MainActor in registration.remove() }
+        }
+    }
 
     func register(_ shortcut: KeyShortcut?) -> Bool {
         unregister()
         self.shortcut = shortcut
-        layoutObserver = DistributedNotificationCenter.default().addObserver(
+        registration.layoutObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -33,24 +61,17 @@ final class DictationShortcut {
                                     EventParamType(typeEventHotKeyID), nil,
                                     MemoryLayout<EventHotKeyID>.size, nil, &id) == noErr,
                   id.signature == 0x54525643, id.id == 1 else { return OSStatus(eventNotHandledErr) }
-            let shortcut = Unmanaged<DictationShortcut>.fromOpaque(context).takeUnretainedValue()
-            MainActor.assumeIsolated { shortcut.action() }
+            let registration = Unmanaged<Registration>.fromOpaque(context).takeUnretainedValue()
+            MainActor.assumeIsolated { registration.owner?.action() }
             return noErr
-        }, 1, &type, Unmanaged.passUnretained(self).toOpaque(), &handler)
+        }, 1, &type, Unmanaged.passUnretained(registration).toOpaque(), &registration.handler)
         guard status == noErr else { return false }
         let id = EventHotKeyID(signature: 0x54525643, id: 1)
         let keys = shortcut ?? .standard
-        return RegisterEventHotKey(keys.keyCode, keys.modifiers, id, target, 0, &hotKey) == noErr
+        return RegisterEventHotKey(keys.keyCode, keys.modifiers, id, target, 0, &registration.hotKey) == noErr
     }
 
-    func unregister() {
-        if let hotKey { UnregisterEventHotKey(hotKey) }
-        if let handler { RemoveEventHandler(handler) }
-        if let layoutObserver { DistributedNotificationCenter.default().removeObserver(layoutObserver) }
-        hotKey = nil
-        handler = nil
-        layoutObserver = nil
-    }
+    func unregister() { registration.remove() }
 }
 
 public extension KeyShortcut {

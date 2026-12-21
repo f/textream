@@ -2,9 +2,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 output="${VOICE_OUTPUT_DIR:-$PWD/build}"
-mkdir -p build "$output"
-tmp="$(mktemp -d "$PWD/build/voice.XXXXXX")"
-trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$output"
+# In the output folder, so replacing the app only renames folders on one volume.
+tmp="$(mktemp -d "$output/voice.XXXXXX")"
+cleanup() {
+    # Put the previous app back if the new one did not take its place.
+    if [[ -d "$tmp/previous.app" && ! -e "$output/Textream Voice.app" ]] && ! mv "$tmp/previous.app" "$output/Textream Voice.app"; then
+        echo "The previous app is in $tmp/previous.app" >&2
+        return
+    fi
+    rm -rf "${tmp:?}"
+}
+trap cleanup EXIT
 app="$tmp/Textream Voice.app"
 contents="$app/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources" "$tmp/AppIcon.iconset"
