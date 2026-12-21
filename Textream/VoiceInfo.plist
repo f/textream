@@ -15,16 +15,18 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.9.0</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>5</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Textream Voice uses the microphone for dictation and local speaker profiles.</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>Textream Voice captures audio played by your Mac when you select Computer audio for dictation or speaker profiles.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Textream Voice uses the microphone for dictation and local speaker profiles.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Apple Speech may process the selected audio remotely to transcribe dictation.</string>
+	<key>TextreamVoiceUI</key>
+	<true/>
 </dict>
 </plist>

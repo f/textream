@@ -9,6 +9,12 @@ final class ComputerAudioCapture: VoiceCapture {
     private var ioProc: AudioDeviceIOProcID?
     private var started = false
     private var rate = 0.0
+    private var output = AudioObjectID(kAudioObjectUnknown)
+
+    // The tap follows the output device, so its rate can change while it runs.
+    var isInterrupted: Bool {
+        started && (tapFormat()?.mSampleRate != rate || AudioInputDevice.defaultDevice(kAudioHardwarePropertyDefaultOutputDevice) != output)
+    }
 
     func start() throws {
         do {
@@ -28,19 +34,14 @@ final class ComputerAudioCapture: VoiceCapture {
             throw VoiceFailure("Cannot create the computer audio input.")
         }
 
-        var address = AudioObjectPropertyAddress(mSelector: kAudioTapPropertyFormat,
-                                                 mScope: kAudioObjectPropertyScopeGlobal,
-                                                 mElement: kAudioObjectPropertyElementMain)
-        var format = AudioStreamBasicDescription()
-        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
-        guard AudioObjectGetPropertyData(tap, &address, 0, nil, &size, &format) == noErr,
-              format.mChannelsPerFrame == 1, format.mFormatID == kAudioFormatLinearPCM,
+        guard let format = tapFormat(), format.mChannelsPerFrame == 1, format.mFormatID == kAudioFormatLinearPCM,
               format.mFormatFlags & kAudioFormatFlagIsFloat != 0,
               format.mBytesPerFrame == MemoryLayout<Float>.size,
               format.mSampleRate.isFinite, format.mSampleRate >= 8000 else {
             throw VoiceFailure("Unsupported computer audio format.")
         }
         rate = format.mSampleRate
+        output = AudioInputDevice.defaultDevice(kAudioHardwarePropertyDefaultOutputDevice)
 
         let properties: [String: Any] = [
             kAudioAggregateDeviceNameKey: description.name,
@@ -55,6 +56,15 @@ final class ComputerAudioCapture: VoiceCapture {
             throw VoiceFailure("Cannot start computer audio. Check System Audio Recording access in System Settings.")
         }
         started = true
+    }
+
+    private func tapFormat() -> AudioStreamBasicDescription? {
+        var address = AudioObjectPropertyAddress(mSelector: kAudioTapPropertyFormat,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        var format = AudioStreamBasicDescription()
+        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        return AudioObjectGetPropertyData(tap, &address, 0, nil, &size, &format) == noErr ? format : nil
     }
 
     func drain() -> Recording { Recording(samples: store.drain(), rate: rate) }
@@ -94,8 +104,8 @@ final class ComputerAudioCapture: VoiceCapture {
             guard list.pointee.mNumberBuffers == 1 else { return }
             let buffer = list.pointee.mBuffers
             guard buffer.mNumberChannels == 1, let data = buffer.mData else { return }
-            store.append(UnsafeBufferPointer(start: data.assumingMemoryBound(to: Float.self),
-                                             count: Int(buffer.mDataByteSize) / MemoryLayout<Float>.size))
+            store.append([UnsafeBufferPointer(start: data.assumingMemoryBound(to: Float.self),
+                                              count: Int(buffer.mDataByteSize) / MemoryLayout<Float>.size)])
         }
     }
 }

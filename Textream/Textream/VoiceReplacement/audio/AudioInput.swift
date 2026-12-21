@@ -8,12 +8,12 @@ func speechCaptureBufferSize(for format: AVAudioFormat) -> AVAudioFrameCount {
     AVAudioFrameCount(max(1024, format.sampleRate / speechCaptureBuffersPerSecond))
 }
 
-struct AudioInputDevice: Identifiable, Hashable {
-    let id: AudioDeviceID
-    let uid: String
-    let name: String
+nonisolated public struct AudioInputDevice: Identifiable, Hashable, Sendable {
+    public let id: AudioDeviceID
+    public let uid: String
+    public let name: String
 
-    static func allInputDevices() -> [AudioInputDevice] {
+    public static func allInputDevices() -> [AudioInputDevice] {
         var propertyAddress = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDevices,
             mScope: kAudioObjectPropertyScopeGlobal,
@@ -68,8 +68,36 @@ struct AudioInputDevice: Identifiable, Hashable {
         return result
     }
 
+    static func defaultDevice(_ selector: AudioObjectPropertySelector) -> AudioDeviceID {
+        var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        var id = AudioDeviceID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &id)
+        return id
+    }
+
     static func deviceID(forUID uid: String) -> AudioDeviceID? {
         allInputDevices().first(where: { $0.uid == uid })?.id
+    }
+}
+
+/// Calls back on the main queue when an audio device appears or disappears.
+final class AudioDeviceMonitor {
+    private static let devices = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices,
+                                                            mScope: kAudioObjectPropertyScopeGlobal,
+                                                            mElement: kAudioObjectPropertyElementMain)
+    private let listener: AudioObjectPropertyListenerBlock
+
+    init(_ action: @escaping () -> Void) {
+        listener = { _, _ in MainActor.assumeIsolated { action() } }
+        var address = Self.devices
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
+    }
+
+    func stop() {
+        var address = Self.devices
+        AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
     }
 }
 

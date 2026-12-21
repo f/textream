@@ -24,4 +24,19 @@ struct DraftEdit {
         range = NSRange(location: selection.location + prefix, length: previous.utf16.count - prefix)
         replacement = String(next[after...])
     }
+
+    private init(range: NSRange, replacement: String) {
+        self.range = range
+        self.replacement = replacement
+    }
+
+    /// Typing cannot delete a selection without inserting something. Retype the last
+    /// retained character so a deletion also works in fields that only accept keys.
+    func retypingLastCharacter(of text: String) -> DraftEdit {
+        guard replacement.isEmpty, range.length > 0, let last = text.last else { return self }
+        let length = String(last).utf16.count
+        guard range.location >= length else { return self }
+        return DraftEdit(range: NSRange(location: range.location - length, length: range.length + length),
+                         replacement: String(last))
+    }
 }

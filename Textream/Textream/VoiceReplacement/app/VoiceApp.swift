@@ -1,16 +1,37 @@
-import SwiftUI
 import AppKit
+#if canImport(TextreamVoice)
+import TextreamVoice
+import TextreamVoiceUI
+#endif
 
-@main @MainActor final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    private let session = VoiceSession()
-    private var window: NSWindow!
+/// Runs the library. Without `-UI` it has no window, Dock icon or island.
+@main final class VoiceApp: NSObject, NSApplicationDelegate {
+    private let engine: VoiceEngine
+    private var interface: VoiceInterface?
+
+    private init(engine: VoiceEngine) {
+        self.engine = engine
+        super.init()
+    }
 
     static func main() {
+        let command: VoiceCommand
+        do { command = try VoiceCommand(Array(CommandLine.arguments.dropFirst())) } catch {
+            VoiceCommand.exit(with: error)
+        }
+        // The app bundle turns the interface on, because Finder passes no arguments.
+        let showsUI = command.showsUI || (command.action == .run && Bundle.main.object(forInfoDictionaryKey: "TextreamVoiceUI") as? Bool == true)
         let app = NSApplication.shared
-        let delegate = VoiceApp()
-        app.delegate = delegate
-        app.setActivationPolicy(.regular)
-        withExtendedLifetime(delegate) { app.run() }
+        do {
+            let delegate = VoiceApp(engine: try command.makeEngine())
+            app.setActivationPolicy(showsUI ? .regular : .prohibited)
+            if showsUI {
+                app.delegate = delegate
+            } else {
+                Task { await command.run(delegate.engine) }
+            }
+            withExtendedLifetime(delegate) { app.run() }
+        } catch { VoiceCommand.exit(with: error) }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -27,29 +48,15 @@ import AppKit
             edit.addItem(withTitle: title, action: NSSelectorFromString(action), keyEquivalent: key)
         }
         NSApp.mainMenu = menu
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 700),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                          backing: .buffered, defer: false)
-        window.title = "Textream Voice — Settings"
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.contentMinSize = NSSize(width: 475, height: 410)
-        window.contentView = NSHostingView(rootView: VoiceSettings(session: session))
-        window.center()
-        session.attach(window)
+        interface = VoiceInterface(engine: engine)
         settings()
     }
 
-    @objc private func settings() { session.returnToSettings() }
-    func applicationDidBecomeActive(_ notification: Notification) { session.refresh() }
+    @objc private func settings() { interface?.showSettings() }
+    func applicationDidBecomeActive(_ notification: Notification) { engine.refresh() }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         settings()
         return false
     }
-    func windowShouldClose(_ sender: NSWindow) -> Bool {
-        session.cancel()
-        session.showIsland()
-        return false
-    }
-    func applicationWillTerminate(_ notification: Notification) { session.shutdown() }
+    func applicationWillTerminate(_ notification: Notification) { engine.shutdown() }
 }

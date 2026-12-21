@@ -1,9 +1,5 @@
 import Foundation
 
-enum LanguageMode: String, CaseIterable {
-    case fixed, multilingual
-}
-
 // One recognizer's final reading of a request.
 struct LanguageCandidate {
     let language: String
@@ -15,7 +11,7 @@ struct LanguageCandidate {
 }
 
 enum LanguageChoice {
-    static let maximum = 3
+    static let maximum = VoiceConfiguration.maximumLanguages
     // Keeps the current language through near ties so output does not flip.
     static let stickiness = 0.03
     static let mismatchPenalty = 0.1

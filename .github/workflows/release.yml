@@ -51,8 +51,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Default actor isolation needs Swift 6.2, and the speech models need the macOS 26 SDK.
           - runner: macos-15
-            xcode: /Applications/Xcode_16.4.app/Contents/Developer
+            xcode: /Applications/Xcode_26.0.app/Contents/Developer
             suffix: "-macos15"
           - runner: macos-26
             xcode: /Applications/Xcode_26.0.app/Contents/Developer
@@ -278,8 +279,8 @@ jobs:
             app "Textream.app"
 
             zap trash: [
-              "~/Library/Preferences/dev.fka.textream.plist",
-              "~/Library/Saved Application State/dev.fka.textream.savedState",
+              "~/Library/Preferences/local.stramwill.textream.dictation.plist",
+              "~/Library/Saved Application State/local.stramwill.textream.dictation.savedState",
             ]
           end
           CASKEOF
