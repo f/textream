@@ -32,4 +32,3 @@ jobs:
           app_path: build/dd/Build/Products/Debug-iphonesimulator/TextreamiOS.app
           app_id: dev.fka.textream
           ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
