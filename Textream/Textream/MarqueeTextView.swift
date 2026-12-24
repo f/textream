@@ -178,6 +178,9 @@ struct SpeechScrollView: View {
     @State private var fullWordYPositions: [Int: CGFloat] = [:]
     @State private var containerHeight: CGFloat = 0
     @State private var isUserScrolling: Bool = false
+    /// Word Tracking pauses auto-follow while the user browses, resuming only
+    /// when they explicitly pick a word (or use navigation).
+    @State private var isManuallyBrowsing = false
     @State private var stableTopLineCenter: CGFloat?
     @State private var stableLineAdvance: CGFloat?
     @State private var allowsNextBackwardTrackingUpdate = false
@@ -222,6 +225,7 @@ struct SpeechScrollView: View {
                 containerWidth: geo.size.width,
                 onWordTap: { charOffset in
                     let tappedWordIndex = wordIndex(at: charOffset)
+                    isManuallyBrowsing = false
                     manualOffset = 0
                     if charOffset < highlightedCharCount {
                         allowsNextBackwardTrackingUpdate = true
@@ -256,7 +260,9 @@ struct SpeechScrollView: View {
                    !positions.isEmpty {
                     anchoredLayoutWidth = geo.size.width
                     anchoredParagraphBreakBeforeWordIndices = paragraphBreakBeforeWordIndices
-                    recalculateTracking(containerHeight: containerHeight)
+                    if !isManuallyBrowsing {
+                        recalculateTracking(containerHeight: containerHeight)
+                    }
                 }
             }
             .offset(y: scrollOffset + manualOffset)
@@ -265,19 +271,20 @@ struct SpeechScrollView: View {
             .onChange(of: geo.size.height) { _, newHeight in
                 containerHeight = newHeight
                 hasAppliedTrackingTarget = false
-                if highlightedCharCount == 0 && smoothWordProgress == 0 {
+                if highlightedCharCount == 0 && smoothWordProgress == 0 && !isManuallyBrowsing {
                     scrollOffset = initialScrollOffset(containerHeight: newHeight)
-                } else if isListening {
+                } else if isListening && !isManuallyBrowsing {
                     recalculateTracking(containerHeight: newHeight)
                 }
             }
             .onChange(of: highlightedCharCount) { _, _ in
-                if isListening && !smoothScroll {
+                if isListening && !smoothScroll && !isUserScrolling && !isManuallyBrowsing {
                     manualOffset = 0
                     recalculateTracking(containerHeight: containerHeight)
                 }
             }
             .onChange(of: navigationRevision) { _, _ in
+                isManuallyBrowsing = false
                 manualOffset = 0
                 isUserScrolling = false
                 allowsNextBackwardTrackingUpdate = true
@@ -293,6 +300,7 @@ struct SpeechScrollView: View {
                 )
                 var charOffset = 0
                 for word in words.prefix(target) { charOffset += word.count + 1 }
+                isManuallyBrowsing = false
                 manualOffset = 0
                 isUserScrolling = false
                 allowsNextBackwardTrackingUpdate = true
@@ -300,13 +308,13 @@ struct SpeechScrollView: View {
                 repositionTracking(toWordIndex: target)
             }
             .onChange(of: smoothWordProgress) { _, _ in
-                if isListening && smoothScroll {
+                if isListening && smoothScroll && !isUserScrolling && !isManuallyBrowsing {
                     manualOffset = 0
                     recalculateTracking(containerHeight: containerHeight)
                 }
             }
             .onChange(of: isListening) { _, listening in
-                if listening {
+                if listening && !isUserScrolling && !isManuallyBrowsing {
                     manualOffset = 0
                     recalculateTracking(containerHeight: containerHeight)
                 }
@@ -322,8 +330,11 @@ struct SpeechScrollView: View {
                 hasAppliedTrackingTarget = false
                 anchoredLayoutWidth = 0
                 anchoredParagraphBreakBeforeWordIndices = []
+                isManuallyBrowsing = false
+                isUserScrolling = false
             }
             .onChange(of: readingPosition) { _, _ in
+                isManuallyBrowsing = false
                 manualOffset = 0
                 stableTopLineCenter = nil
                 stableLineAdvance = nil
@@ -361,54 +372,57 @@ struct SpeechScrollView: View {
             .overlay(
                 ScrollWheelView(
                     onScroll: { delta in
-                        let canScroll = smoothScroll ? isListening : !isListening
-                        guard canScroll else { return }
-
-                        // Pause timer when user starts scrolling in smooth mode
-                        if smoothScroll && !isUserScrolling {
+                        // Manual navigation is available in every mode. While
+                        // the wheel gesture is active, suspend auto-follow so
+                        // recognition updates cannot fight the user's movement.
+                        if !isUserScrolling {
                             isUserScrolling = true
                             onManualScroll?(true, 0)
                         }
+                        if !smoothScroll {
+                            isManuallyBrowsing = true
+                        }
 
-                        let maxY = wordYPositions.values.max() ?? 0
-                        let containerHeight = geo.size.height
-                        let maxUp = containerHeight * 0.5
-                        let maxDown = max(0, maxY - containerHeight * 0.5)
+                        let bounds = scrollBounds(containerHeight: geo.size.height)
+                        let newTotalOffset = scrollOffset + manualOffset + delta
 
-                        let newOffset = manualOffset + delta
-                        let upperBound = maxUp
-                        let lowerBound = -maxDown
-
-                        if newOffset > upperBound {
-                            let over = newOffset - upperBound
-                            manualOffset = upperBound + over * 0.2
-                        } else if newOffset < lowerBound {
-                            let over = lowerBound - newOffset
-                            manualOffset = lowerBound - over * 0.2
+                        if newTotalOffset > bounds.upper {
+                            let over = newTotalOffset - bounds.upper
+                            manualOffset = bounds.upper + over * 0.2 - scrollOffset
+                        } else if newTotalOffset < bounds.lower {
+                            let over = bounds.lower - newTotalOffset
+                            manualOffset = bounds.lower - over * 0.2 - scrollOffset
                         } else {
-                            manualOffset = newOffset
+                            manualOffset = newTotalOffset - scrollOffset
                         }
                     },
                     onScrollEnd: {
-                        if smoothScroll && isUserScrolling {
-                            // Find the word at the active tracking anchor.
+                        let bounds = scrollBounds(containerHeight: geo.size.height)
+                        let totalOffset = scrollOffset + manualOffset
+                        let committedOffset = min(bounds.upper, max(bounds.lower, totalOffset))
+
+                        if isUserScrolling {
+                            // Remove rubber-band overscroll before deriving the
+                            // progress that smooth-mode tracking resumes from.
                             let newProgress = wordProgressAtCurrentOffset()
-                            withAnimation(.easeOut(duration: 0.15)) {
-                                manualOffset = 0
+
+                            // Fold the manual delta into the base offset without
+                            // moving the text. Word Tracking keeps this browsed
+                            // position until the user picks a word.
+                            if totalOffset != committedOffset || manualOffset != 0 {
+                                var transaction = Transaction()
+                                transaction.disablesAnimations = true
+                                withTransaction(transaction) {
+                                    scrollOffset = committedOffset
+                                    manualOffset = 0
+                                }
                             }
                             isUserScrolling = false
                             allowsNextBackwardTrackingUpdate = true
                             onManualScroll?(false, newProgress)
-                        } else {
-                            let maxY = wordYPositions.values.max() ?? 0
-                            let containerHeight = geo.size.height
-                            let upperBound = containerHeight * 0.5
-                            let lowerBound = -max(0, maxY - containerHeight * 0.5)
-
-                            if manualOffset > upperBound || manualOffset < lowerBound {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    manualOffset = min(upperBound, max(lowerBound, manualOffset))
-                                }
+                        } else if totalOffset != committedOffset {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                manualOffset = committedOffset - scrollOffset
                             }
                         }
                     }
@@ -449,6 +463,7 @@ struct SpeechScrollView: View {
     }
 
     private func recalculateTracking(containerHeight: CGFloat) {
+        guard !isManuallyBrowsing else { return }
         if readingPosition == .nearTop {
             recalcTopWithPreviousLine()
             return
@@ -578,15 +593,41 @@ struct SpeechScrollView: View {
         return max(0, words.count - 1)
     }
 
+    /// Vertical anchor used by the active reading position, matching the
+    /// tracking calculations above.
+    private func scrollAnchor(for containerHeight: CGFloat) -> CGFloat {
+        switch readingPosition {
+        case .nearTop:
+            return topReadingAnchor
+        case .centered:
+            if smoothScroll && !centerSmoothScrolling {
+                return containerHeight - 20
+            }
+            return containerHeight * 0.5
+        }
+    }
+
+    /// Limits manual scrolling to the full wrapped layout, including rows that
+    /// are currently culled from the viewport.
+    private func scrollBounds(containerHeight: CGFloat) -> (lower: CGFloat, upper: CGFloat) {
+        guard let minY = wordYPositions.values.min(),
+              let maxY = wordYPositions.values.max() else {
+            return (lower: scrollOffset + manualOffset, upper: scrollOffset + manualOffset)
+        }
+
+        if readingPosition == .nearTop {
+            return (lower: min(0, topReadingAnchor - maxY), upper: 0)
+        }
+
+        let anchor = scrollAnchor(for: containerHeight)
+        let upper = anchor - minY
+        let lower = anchor - maxY
+        return lower <= upper ? (lower: lower, upper: upper) : (lower: upper, upper: upper)
+    }
+
     /// Find the word progress at the current visual position (scrollOffset + manualOffset)
     private func wordProgressAtCurrentOffset() -> Double {
-        let trackingY: CGFloat
-        switch readingPosition {
-        case .centered:
-            trackingY = containerHeight * 0.5
-        case .nearTop:
-            trackingY = topReadingAnchor
-        }
+        let trackingY = scrollAnchor(for: containerHeight)
         let targetY = trackingY - (scrollOffset + manualOffset)
 
         // Find the closest word and interpolate
@@ -1044,16 +1085,24 @@ struct ScrollWheelView: NSViewRepresentable {
         nsView.onScroll = onScroll
         nsView.onScrollEnd = onScrollEnd
     }
+
+    static func dismantleNSView(_ nsView: ScrollWheelNSView, coordinator: ()) {
+        nsView.stopMonitoring()
+    }
 }
 
 class ScrollWheelNSView: NSView {
     var onScroll: ((CGFloat) -> Void)?
     var onScrollEnd: (() -> Void)?
     private var scrollMonitor: Any?
+    private var scrollEndWorkItem: DispatchWorkItem?
+    private var scrollGeneration = 0
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil && scrollMonitor == nil {
+        if window == nil {
+            stopMonitoring()
+        } else if scrollMonitor == nil {
             scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
                 guard let self, let window = self.window else { return event }
                 // Only handle if event is in our window
@@ -1061,9 +1110,10 @@ class ScrollWheelNSView: NSView {
                     let delta = event.scrollingDeltaY
                     let scaled = event.hasPreciseScrollingDeltas ? delta : delta * 10
                     self.onScroll?(scaled)
+                    self.scheduleScrollEnd()
 
-                    if event.phase == .ended || event.momentumPhase == .ended {
-                        self.onScrollEnd?()
+                    if event.phase == .cancelled || event.momentumPhase == .ended {
+                        self.finishScroll()
                     }
                 }
                 return event
@@ -1071,11 +1121,42 @@ class ScrollWheelNSView: NSView {
         }
     }
 
-    override func removeFromSuperview() {
+    private func scheduleScrollEnd() {
+        scrollGeneration += 1
+        let generation = scrollGeneration
+        scrollEndWorkItem?.cancel()
+
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self, self.scrollGeneration == generation else { return }
+            self.finishScroll()
+        }
+        scrollEndWorkItem = workItem
+
+        // Legacy mouse wheels report no NSEvent phase. Treat a short period
+        // without wheel events as the end of the manual-scroll gesture.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: workItem)
+    }
+
+    private func finishScroll() {
+        scrollGeneration += 1
+        scrollEndWorkItem?.cancel()
+        scrollEndWorkItem = nil
+        onScrollEnd?()
+    }
+
+    func stopMonitoring() {
+        scrollGeneration += 1
+        scrollEndWorkItem?.cancel()
+        scrollEndWorkItem = nil
+
         if let monitor = scrollMonitor {
             NSEvent.removeMonitor(monitor)
             scrollMonitor = nil
         }
+    }
+
+    override func removeFromSuperview() {
+        stopMonitoring()
         super.removeFromSuperview()
     }
 
