@@ -158,7 +158,7 @@ While a reading window has keyboard focus:
 
 | Key | Action |
 |---|---|
-| **Space** | Pause or resume scrolling in **Classic** mode; turn the microphone on or off in **Word Tracking** and **Voice-Activated** modes. |
+| **Space** | Pause or resume reading. In **Word Tracking** and **Voice-Activated** modes this also turns the microphone off and on. |
 | **←** | Return to the start of the current sentence; press again for the previous sentence. |
 | **→** | Jump to the next sentence. |
 | **⇧←** | Move back one word. |
@@ -189,8 +189,7 @@ Fullscreen and external displays keep timed scrolling at the selected reading po
 
 - **Live waveform** — Visual voice activity indicator so you always know the mic is picking you up.
 - **Tap to jump** — Tap any word in the overlay to jump the tracker to that position.
-- **Pause & resume** — Go off-script, take a break, come back. The tracker picks up where you left off.
-- **Mute / unmute** — Toggle the microphone on or off from the overlay in any mode.
+- **Pause & resume** — Press the pause button, go off-script, then press play. The tracker picks up where you left off. In Word Tracking and Voice-Activated modes, pausing also turns the microphone off.
 - **Private by design** — No accounts, ads, analytics, or Textream-operated cloud service. Scripts and settings stay under your control. In Word Tracking mode, macOS speech recognition may send microphone audio to Apple for processing; see the [privacy policy](https://textream.net/privacy.html).
 - **Auto update checker** — Checks GitHub Releases for new versions on launch and from the Textream menu.
 - **Open source** — MIT licensed. Contributions welcome.

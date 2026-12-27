@@ -361,6 +361,24 @@ class SpeechRecognizer {
         releaseLocalModel()
     }
 
+    /// Classic mode pauses the scroll clock; the other modes pause by closing
+    /// the microphone, so off-script speech can't move the reading position.
+    var isReadingPaused: Bool {
+        NotchSettings.shared.listeningMode == .classic
+            ? playback.isPaused
+            : !isListening && !isStarting
+    }
+
+    func togglePlayback() {
+        if NotchSettings.shared.listeningMode == .classic {
+            playback.isPaused.toggle()
+        } else if isReadingPaused {
+            resume()
+        } else {
+            stop()
+        }
+    }
+
     func resume() {
         guard !sourceText.isEmpty else { return }
         cleanupRecognition()
