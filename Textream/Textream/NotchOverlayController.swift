@@ -465,13 +465,7 @@ class NotchOverlayController: NSObject {
     private func perform(_ action: PrompterAction) {
         switch action {
         case .togglePlayback:
-            if NotchSettings.shared.listeningMode == .classic {
-                speechRecognizer.playback.isPaused.toggle()
-            } else if speechRecognizer.isListening || speechRecognizer.isStarting {
-                speechRecognizer.stop()
-            } else {
-                speechRecognizer.resume()
-            }
+            speechRecognizer.togglePlayback()
         case .nextPage:
             guard overlayContent.hasNextPage else { return }
             speechRecognizer.shouldAdvancePage = true
@@ -1093,43 +1087,7 @@ struct NotchOverlayView: View {
                     }
                 }
 
-                if listeningMode == .classic {
-                    Button {
-                        isPaused.toggle()
-                    } label: {
-                        Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(isPaused ? .white.opacity(0.6) : .yellow.opacity(0.8))
-                            .frame(width: 24, height: 24)
-                            .background(.white.opacity(0.15))
-                            .clipShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    Button {
-                        if speechRecognizer.isListening || speechRecognizer.isStarting {
-                            speechRecognizer.stop()
-                        } else {
-                            speechRecognizer.resume()
-                        }
-                    } label: {
-                        Group {
-                            if speechRecognizer.isStarting {
-                                ProgressView()
-                                    .controlSize(.mini)
-                                    .tint(.white.opacity(0.8))
-                            } else {
-                                Image(systemName: speechRecognizer.isListening ? "mic.fill" : "mic.slash.fill")
-                                    .font(.system(size: 10, weight: .bold))
-                            }
-                        }
-                        .foregroundStyle(speechRecognizer.isListening ? .yellow.opacity(0.8) : .white.opacity(0.6))
-                        .frame(width: 24, height: 24)
-                        .background(.white.opacity(0.15))
-                        .clipShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                }
+                PrompterPlaybackButton(speechRecognizer: speechRecognizer)
 
                 Button {
                     speechRecognizer.forceStop()
@@ -1615,43 +1573,7 @@ struct FloatingOverlayView: View {
                 }
 
                 if !followingCursor {
-                    if listeningMode == .classic {
-                        Button {
-                            isPaused.toggle()
-                        } label: {
-                            Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(isPaused ? .white.opacity(0.6) : .yellow.opacity(0.8))
-                                .frame(width: 24, height: 24)
-                                .background(.white.opacity(0.15))
-                                .clipShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                    } else {
-                        Button {
-                            if speechRecognizer.isListening || speechRecognizer.isStarting {
-                                speechRecognizer.stop()
-                            } else {
-                                speechRecognizer.resume()
-                            }
-                        } label: {
-                            Group {
-                                if speechRecognizer.isStarting {
-                                    ProgressView()
-                                        .controlSize(.mini)
-                                        .tint(.white.opacity(0.8))
-                                } else {
-                                    Image(systemName: speechRecognizer.isListening ? "mic.fill" : "mic.slash.fill")
-                                        .font(.system(size: 10, weight: .bold))
-                                }
-                            }
-                            .foregroundStyle(speechRecognizer.isListening ? .yellow.opacity(0.8) : .white.opacity(0.6))
-                            .frame(width: 24, height: 24)
-                            .background(.white.opacity(0.15))
-                            .clipShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    PrompterPlaybackButton(speechRecognizer: speechRecognizer)
 
                     Button {
                         speechRecognizer.forceStop()

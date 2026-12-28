@@ -193,7 +193,7 @@ class BrowserServer {
         case .wordTracking:
             charCount = speechRecognizer?.recognizedCharCount ?? 0
         case .classic:
-            if !scrollDone {
+            if !scrollDone && speechRecognizer?.playback.isPaused != true {
                 timerWordProgress += NotchSettings.shared.scrollSpeed * 0.1
             }
             charCount = charOffsetForWordProgress(timerWordProgress)

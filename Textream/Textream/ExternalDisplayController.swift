@@ -314,23 +314,7 @@ struct ExternalDisplayView: View {
 
                     PrompterNavigationControls(size: 40)
 
-                    if listeningMode != .classic {
-                        Button {
-                            if speechRecognizer.isListening {
-                                speechRecognizer.stop()
-                            } else {
-                                speechRecognizer.resume()
-                            }
-                        } label: {
-                            Image(systemName: speechRecognizer.isListening ? "mic.fill" : "mic.slash.fill")
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundStyle(speechRecognizer.isListening ? .yellow.opacity(0.8) : .white.opacity(0.4))
-                                .frame(width: 40, height: 40)
-                                .background(.white.opacity(0.15))
-                                .clipShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    PrompterPlaybackButton(speechRecognizer: speechRecognizer, size: 40)
                 }
                 .padding(.horizontal, hPad)
                 .padding(.bottom, 40)

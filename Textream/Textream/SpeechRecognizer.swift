@@ -361,6 +361,32 @@ class SpeechRecognizer {
         releaseLocalModel()
     }
 
+    /// Classic mode pauses the scroll clock; the other modes pause by closing
+    /// the microphone, so off-script speech can't move the reading position.
+    /// A failure also closes the microphone, but it isn't a pause.
+    var isReadingPaused: Bool {
+        NotchSettings.shared.listeningMode == .classic
+            ? playback.isPaused
+            : !isListening && !isStarting && error == nil
+    }
+
+    /// Listening ended on an error, such as a denied microphone permission.
+    var hasListeningFailed: Bool {
+        NotchSettings.shared.listeningMode != .classic
+            && !isListening && !isStarting && error != nil
+    }
+
+    /// Pauses or resumes the read. After a failure, tries to listen again.
+    func togglePlayback() {
+        if NotchSettings.shared.listeningMode == .classic {
+            playback.isPaused.toggle()
+        } else if isListening || isStarting {
+            stop()
+        } else {
+            resume()
+        }
+    }
+
     func resume() {
         guard !sourceText.isEmpty else { return }
         cleanupRecognition()

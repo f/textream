@@ -22,7 +22,7 @@ enum KeyboardShortcutReference {
             title: "While Reading",
             footer: "These work while the prompter has keyboard focus. If you've clicked into another app, click the prompter first. Word, sentence and screen jumps stay on the current page and keep it paused if it was paused.",
             entries: [
-                KeyboardShortcutEntry(keys: ["Space"], title: "Pause or resume (Classic), mic on or off (other modes)"),
+                KeyboardShortcutEntry(keys: ["Space"], title: "Pause or resume reading"),
                 KeyboardShortcutEntry(keys: ["←"], title: "Start of sentence, then previous sentence"),
                 KeyboardShortcutEntry(keys: ["→"], title: "Next sentence"),
                 KeyboardShortcutEntry(keys: ["⇧", "←"], title: "Previous word"),
