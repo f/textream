@@ -35,6 +35,7 @@ class ExternalDisplayController {
         speechRecognizer: SpeechRecognizer,
         words: [String],
         totalCharCount: Int,
+        wordColors: [String] = [],
         paragraphBreakBeforeWordIndices: Set<Int> = [],
         hasNextPage: Bool = false
     ) {
@@ -45,6 +46,7 @@ class ExternalDisplayController {
         dismiss()
 
         overlayContent.words = words
+        overlayContent.wordColors = wordColors
         overlayContent.paragraphBreakBeforeWordIndices = paragraphBreakBeforeWordIndices
         overlayContent.totalCharCount = totalCharCount
         overlayContent.hasNextPage = hasNextPage
@@ -254,11 +256,12 @@ struct ExternalDisplayView: View {
                 Spacer().frame(height: 20)
 
                 SpeechScrollView(
+                    wordColors: content.wordColors,
                     words: words,
                     highlightedCharCount: effectiveCharCount,
                     font: NotchSettings.shared.fontFamilyPreset.font(size: fontSize),
-                    highlightColor: NotchSettings.shared.fontColorPreset.color,
-                    cueColor: NotchSettings.shared.cueColorPreset.color,
+                    highlightColor: .white,
+                    cueColor: NotchSettings.shared.cueColor,
                     cueUnreadOpacity: NotchSettings.shared.cueBrightness.unreadOpacity,
                     cueReadOpacity: NotchSettings.shared.cueBrightness.readOpacity,
                     onWordTap: { charOffset in

@@ -12,120 +12,13 @@ private let paragraphDividerDotSize: CGFloat = 3
 private let paragraphDividerDotSpacing: CGFloat = 5
 private let paragraphDividerDotOpacity: Double = 0.16
 
-// MARK: - CJK-aware word splitting
-
-private extension Unicode.Scalar {
-    var wrapsIndividually: Bool {
-        let v = value
-        return (v >= 0x4E00 && v <= 0x9FFF)    // CJK Unified Ideographs
-            || (v >= 0x3400 && v <= 0x4DBF)    // CJK Extension A
-            || (v >= 0x20000 && v <= 0x2A6DF)  // CJK Extension B
-            || (v >= 0xF900 && v <= 0xFAFF)    // CJK Compatibility Ideographs
-            || (v >= 0x3040 && v <= 0x309F)    // Hiragana
-            || (v >= 0x30A0 && v <= 0x30FF)    // Katakana
-    }
-}
-
-/// Splits text into display-ready words. Chinese and Japanese characters can
-/// wrap individually. Korean text follows the whitespace boundaries in the script.
-func splitTextIntoWords(_ text: String) -> [String] {
-    wordsInPromptText(separatingBracketCues(in: text))
-}
-
-private func separatingBracketCues(in text: String) -> String {
-    guard text.contains("[") else { return text }
-    let ranges = SpeechTextAlignment.annotationRanges(in: text)
-    guard !ranges.isEmpty else { return text }
-
-    var result = ""
-    var cursor = text.startIndex
-    var offset = 0
-    for range in ranges {
-        let start = text.index(cursor, offsetBy: range.lowerBound - offset)
-        let end = text.index(start, offsetBy: range.count)
-        result += text[cursor..<start]
-        result += " "
-        result += text[start..<end]
-        result += " "
-        cursor = end
-        offset = range.upperBound
-    }
-    result += text[cursor...]
-    return result
-}
-
-private func wordsInPromptText(_ text: String) -> [String] {
-    let tokens = text
-        .split(omittingEmptySubsequences: true, whereSeparator: { $0.isWhitespace })
-        .map { String($0) }
-
-    var result: [String] = []
-    for token in tokens {
-        guard token.unicodeScalars.contains(where: \.wrapsIndividually) else {
-            result.append(token)
-            continue
-        }
-        // Keep consecutive characters that don't wrap individually together.
-        var buffer = ""
-        for char in token {
-            if char.unicodeScalars.first?.wrapsIndividually == true {
-                if !buffer.isEmpty {
-                    result.append(buffer)
-                    buffer = ""
-                }
-                result.append(String(char))
-            } else {
-                buffer.append(char)
-            }
-        }
-        if !buffer.isEmpty {
-            result.append(buffer)
-        }
-    }
-    return result
-}
-
-/// Returns the word indices that begin a new paragraph. Consecutive and
-/// whitespace-only lines collapse into a single visual separator.
-func paragraphBreakWordIndices(in text: String) -> Set<Int> {
-    let normalizedLineEndings = separatingBracketCues(in: text)
-        .replacingOccurrences(of: "\r\n", with: "\n")
-        .replacingOccurrences(of: "\r", with: "\n")
-    let lines = normalizedLineEndings.split(
-        separator: "\n",
-        omittingEmptySubsequences: false
-    )
-
-    var result = Set<Int>()
-    var wordCount = 0
-    var hasContent = false
-    var hasPendingBreak = false
-
-    for (index, line) in lines.enumerated() {
-        let lineWords = wordsInPromptText(String(line))
-        if !lineWords.isEmpty {
-            if hasContent && hasPendingBreak {
-                result.insert(wordCount)
-            }
-            wordCount += lineWords.count
-            hasContent = true
-            hasPendingBreak = false
-        }
-
-        if index < lines.count - 1, hasContent {
-            hasPendingBreak = true
-        }
-    }
-
-    return result
-}
-
 // MARK: - Data
 
 struct WordItem: Identifiable {
     let id: Int
     let word: String
     let charOffset: Int // char offset of this word in the full text (counting spaces)
+    let colorHex: String?
     let isAnnotation: Bool // true for [bracket] words and emoji-only words
 }
 
@@ -148,6 +41,7 @@ struct FullWordYPreferenceKey: PreferenceKey {
 // MARK: - Teleprompter
 
 struct SpeechScrollView: View {
+    var wordColors: [String] = []
     let words: [String]
     let highlightedCharCount: Int
     var font: NSFont = .systemFont(ofSize: 18, weight: .semibold)
@@ -210,6 +104,7 @@ struct SpeechScrollView: View {
     var body: some View {
         GeometryReader { geo in
             WordFlowLayout(
+                wordColors: wordColors,
                 words: words,
                 highlightedCharCount: highlightedCharCount,
                 font: font,
@@ -641,6 +536,7 @@ struct SpeechScrollView: View {
 // MARK: - Word Flow Layout
 
 struct WordFlowLayout: View {
+    var wordColors: [String] = []
     let words: [String]
     let highlightedCharCount: Int
     let font: NSFont
@@ -667,6 +563,7 @@ struct WordFlowLayout: View {
     // Simple layout cache to avoid re-measuring words on every highlight update
     private static var _cacheKey: String = ""
     private static var _cachedWords: [String] = []
+    private static var _cachedWordColors: [String] = []
     private static var _cachedItems: [WordItem] = []
     private static var _cachedLines: [[WordItem]] = []
     private static var _cachedParagraphPrefixCounts: [Int] = []
@@ -676,7 +573,7 @@ struct WordFlowLayout: View {
             .map(String.init)
             .joined(separator: ",")
         let key = "\(font.fontName)|\(font.pointSize)|\(Int(containerWidth))|\(paragraphKey)"
-        if key == Self._cacheKey, words == Self._cachedWords {
+        if key == Self._cacheKey, words == Self._cachedWords, wordColors == Self._cachedWordColors {
             return (Self._cachedItems, Self._cachedLines, Self._cachedParagraphPrefixCounts)
         }
         let items = buildItems()
@@ -692,6 +589,7 @@ struct WordFlowLayout: View {
         }
         Self._cacheKey = key
         Self._cachedWords = words
+        Self._cachedWordColors = wordColors
         Self._cachedItems = items
         Self._cachedLines = lines
         Self._cachedParagraphPrefixCounts = paragraphPrefixCounts
@@ -839,6 +737,7 @@ struct WordFlowLayout: View {
     }
 
     private func wordView(for item: WordItem, isNextWord: Bool) -> some View {
+        let baseColor = item.colorHex.map { Color(nsColor: NSColor(rgbHex: $0)) } ?? highlightColor
         let wordLen = item.word.count
         let charsIntoWord = highlightedCharCount - item.charOffset
         let litCount = max(0, min(wordLen, charsIntoWord))
@@ -850,7 +749,7 @@ struct WordFlowLayout: View {
         if !highlightWords {
             let uniformColor: Color = item.isAnnotation
                 ? cueColor.opacity(cueUnreadOpacity)
-                : highlightColor
+                : baseColor
 
             return Text(item.word + " ")
                 .font(item.isAnnotation ? Font(font).italic() : Font(font))
@@ -894,11 +793,11 @@ struct WordFlowLayout: View {
 
         // Dim color: highlight color variant for current word, full for unread
         let dimColor: Color = isCurrentWord
-            ? highlightColor.opacity(0.6)
-            : highlightColor
+            ? baseColor.opacity(0.6)
+            : baseColor
 
         // Base color for the whole word
-        let wordColor: Color = isFullyLit ? highlightColor.opacity(0.3) : dimColor
+        let wordColor: Color = isFullyLit ? baseColor.opacity(0.3) : dimColor
 
         return Text(item.word + " ")
             .font(Font(font))
@@ -924,7 +823,7 @@ struct WordFlowLayout: View {
         let annotationFlags = SpeechTextAlignment.annotationFlags(for: words)
         for (i, word) in words.enumerated() {
             let isAnnotation = annotationFlags[i] || Self.isAnnotationWord(word)
-            items.append(WordItem(id: i, word: word, charOffset: offset, isAnnotation: isAnnotation))
+            items.append(WordItem(id: i, word: word, charOffset: offset, colorHex: wordColors.indices.contains(i) ? wordColors[i] : nil, isAnnotation: isAnnotation))
             offset += word.count + 1 // +1 for space
         }
         return items

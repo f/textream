@@ -65,8 +65,8 @@ struct OuterDisplayPromptView: View {
                     size: settings.fontSize.pointSize,
                     weight: .semibold
                 ),
-                textColor: configuration.textColor.uiColor,
-                cueColor: configuration.cueColor.uiColor,
+                textColor: .white,
+                cueColor: UIColor(rgbHex: configuration.cueColorHex),
                 cueUnreadOpacity: configuration.cueBrightness.unreadOpacity,
                 cueReadOpacity: configuration.cueBrightness.readOpacity,
                 wordTracking: configuration.followMode == .wordTracking,

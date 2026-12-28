@@ -19,19 +19,23 @@ private final class IdleTimerControllerSpy: IdleTimerControlling {
 
 @MainActor
 private final class EditorBindingHarness {
-    var text: String
+    var page: FormattedPage
+    var text: String {
+        get { page.text }
+        set { page = FormattedPage(newValue) }
+    }
     var isFocused: Bool
 
     init(text: String, isFocused: Bool) {
-        self.text = text
+        page = FormattedPage(text)
         self.isFocused = isFocused
     }
 
     var editor: BracketHighlightingTextEditor {
         BracketHighlightingTextEditor(
-            text: Binding(
-                get: { [unowned self] in self.text },
-                set: { [unowned self] in self.text = $0 }
+            page: Binding(
+                get: { [unowned self] in self.page },
+                set: { [unowned self] in self.page = $0 }
             ),
             isFocused: Binding(
                 get: { [unowned self] in self.isFocused },
@@ -842,6 +846,20 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
     }
 
     @Test
+    func promptKeepsSeparateWordColorsAcrossAnEmbeddedCue() {
+        let prompt = PromptScript(FormattedPage(runs: [
+            TextColorRun(text: "안녕", color: "#ff453a"),
+            TextColorRun(text: "[웃음]"),
+            TextColorRun(text: "안녕", color: "#4f8cff")
+        ]))
+
+        #expect(prompt.text == "안녕[웃음]안녕")
+        #expect(prompt.words.map(\.text) == ["안녕", "[웃음]", "안녕"])
+        #expect(prompt.words.map(\.isAnnotation) == [false, true, false])
+        #expect(prompt.words.map(\.colorHex) == ["#ff453a", "#ffffff", "#4f8cff"])
+    }
+
+    @Test
     func matcherDoesNotReadHangulAttachedToACueUntilItIsSpoken() {
         let text = "먼저 [웃음]안녕하세요"
         let prompt = PromptScript(text)
@@ -897,7 +915,7 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
 
             #expect(cueFont.fontDescriptor.symbolicTraits.contains(.traitItalic))
             #expect(abs(cueFont.pointSize - font.pointSize) < 0.001)
-            #expect(colorsMatch(foreground, .secondaryLabel))
+            #expect(colorsMatch(foreground, UIColor.defaultWhiteText))
             #expect(colorsMatch(background, .secondaryLabel.withAlphaComponent(0.08)))
         }
 
@@ -908,7 +926,7 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
             attributedText.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor
         )
         #expect(normalFont == font)
-        #expect(colorsMatch(normalForeground, .label))
+        #expect(colorsMatch(normalForeground, UIColor.defaultWhiteText))
         #expect(attributedText.attribute(.backgroundColor, at: 0, effectiveRange: nil) == nil)
     }
 
@@ -1922,7 +1940,7 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
 
         let configuration = model.configuration()
 
-        #expect(configuration.script == editedScript)
+        #expect(configuration.formattedScript.text == editedScript)
         #expect(configuration.fontFamily == .dyslexia)
         #expect(configuration.fontSize == .xl)
         #expect(configuration.mirrorEnabled)
@@ -2129,7 +2147,7 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
         fontSize: PromptFontSize = .lg
     ) -> PromptSessionConfiguration {
         PromptSessionConfiguration(
-            script: "One two three",
+            formattedScript: FormattedPage("One two three"),
             sessionMode: sessionMode,
             cameraEnabled: cameraEnabled,
             followMode: followMode,
@@ -2139,8 +2157,7 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
             scrollSpeed: 3,
             fontFamily: .sans,
             fontSize: fontSize,
-            textColor: .white,
-            cueColor: .white,
+            cueColorHex: "#ffffff",
             cueBrightness: .dim,
             overlayOpacity: 0.52,
             speechLocaleIdentifier: "en-US"

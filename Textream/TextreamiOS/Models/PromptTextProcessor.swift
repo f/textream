@@ -81,6 +81,7 @@ struct PromptWord: Identifiable, Equatable {
     let text: String
     let characterRange: Range<Int>
     let isAnnotation: Bool
+    let colorHex: String
 }
 
 struct PromptScript: Equatable {
@@ -91,6 +92,11 @@ struct PromptScript: Equatable {
     let direction: PromptTextDirection
 
     init(_ rawText: String) {
+        self.init(FormattedPage(rawText))
+    }
+
+    init(_ page: FormattedPage) {
+        let rawText = page.text
         let rawWords = splitPromptTextIntoWords(rawText)
         let collapsed = rawWords.joined(separator: " ")
         let balancedAnnotationRanges = SpeechTextAlignment.annotationRanges(in: collapsed)
@@ -99,8 +105,8 @@ struct PromptScript: Equatable {
         var styleRanges = balancedAnnotationRanges
         var boundaryIndex = 0
         var offset = 0
-        var builtWords: [PromptWord] = []
-        builtWords.reserveCapacity(rawWords.count)
+        var parts: [(text: String, range: Range<Int>, isAnnotation: Bool)] = []
+        parts.reserveCapacity(rawWords.count)
 
         for word in rawWords {
             let wordEnd = offset + word.count
@@ -120,22 +126,25 @@ struct PromptScript: Equatable {
                 if !isInsideCue, hasNoReadableCharacters {
                     styleRanges.append(range)
                 }
-                builtWords.append(
-                    PromptWord(
-                        id: builtWords.count,
-                        text: part,
-                        characterRange: range,
-                        isAnnotation: isInsideCue || hasNoReadableCharacters
-                    )
-                )
+                parts.append((part, range, isInsideCue || hasNoReadableCharacters))
                 offset = endOffset
                 start = end
             }
             offset = wordEnd + 1
         }
 
+        // Prose on either side of an embedded cue can have different colors.
+        let colors = page.wordColors(for: parts.map(\.text))
         text = collapsed
-        words = builtWords
+        words = parts.enumerated().map { index, part in
+            PromptWord(
+                id: index,
+                text: part.text,
+                characterRange: part.range,
+                isAnnotation: part.isAnnotation,
+                colorHex: colors[index]
+            )
+        }
         annotationRanges = balancedAnnotationRanges
         annotationStyleRanges = styleRanges.sorted { $0.lowerBound < $1.lowerBound }
         direction = PromptTextDirection.inferred(from: collapsed)
