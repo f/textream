@@ -1,0 +1,33 @@
+name: IronBee verification
+
+# Verifies the iOS app of a pull request on a simulator, with IronBee's agent driving it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ironbee-verification-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    # The app builds against the iOS 27.1 SDK, which only this image's Xcode has.
+    runs-on: xcode-27
+    # The floor the action prints at the top of its log, plus the time the build takes.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - uses: ironbee-ai/ironbee-action@v1
+        with:
+          verification_type: ios
+          app_build_command: >-
+            xcodebuild -project Textream/Textream.xcodeproj -scheme TextreamiOS -configuration Debug
+            -destination 'generic/platform=iOS Simulator'
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build
+          app_path: build/dd/Build/Products/Debug-iphonesimulator/TextreamiOS.app
+          ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}

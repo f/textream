@@ -18,6 +18,10 @@ Textream/Textream.xcodeproj/project.xcworkspace/xcuserdata/
 # Local App Store metadata and assets
 /app-store/
 
+# fastlane run output
+fastlane/report.xml
+fastlane/Preview.html
+
 # macOS
 .DS_Store
 .AppleDouble
@@ -26,6 +30,7 @@ Textream/Textream.xcodeproj/project.xcworkspace/xcuserdata/
 
 # SwiftPM
 .build/
+.swiftpm/
 Package.resolved
 
 # CocoaPods
@@ -36,3 +41,6 @@ Pods/
 *~
 *.orig
 *.log
+
+# Agent screenshots
+docs/ss/

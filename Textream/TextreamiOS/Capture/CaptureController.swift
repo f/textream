@@ -140,6 +140,8 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
     @ObservationIgnored private var elapsedTimer: Timer?
     @ObservationIgnored private var recordingStartedAt: Date?
     @ObservationIgnored private var notificationTokens: [NSObjectProtocol] = []
+    /// Name of the microphone currently feeding the session, for the UI.
+    private(set) var activeMicrophoneName: String?
     @ObservationIgnored private var configurationGeneration = 0
     @ObservationIgnored private var stopRequested = false
     @ObservationIgnored private var recordingAttemptURL: URL?
@@ -537,6 +539,11 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
                     if !self.session.isRunning, cameraEnabled || audioEnabled {
                         self.session.startRunning()
                     }
+                    if audioEnabled {
+                        // The capture session has now configured the audio
+                        // session; route the input to the chosen microphone.
+                        MicrophoneSelection.apply(MicrophoneSelection.load())
+                    }
                     let hasMovieAudio = !cameraEnabled || self.movieOutput.connection(with: .audio) != nil
                     continuation.resume(
                         returning: .success((device, audioEnabled && self.audioInput != nil && hasMovieAudio))
@@ -557,6 +564,7 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             isCameraAvailable = device != nil
             isAudioAvailable = audioConfigured
             isAudioAnalysisEnabled = audioConfigured && audioAnalysisEnabled
+            activeMicrophoneName = audioConfigured ? MicrophoneSelection.activeInputName : nil
             isSessionRunning = session.isRunning
             if let device { cameraPosition = device.position }
             return (cameraEnabled ? device != nil : true) && (audioEnabled ? audioConfigured : true)
@@ -676,6 +684,21 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
             connection.automaticallyAdjustsVideoMirroring = false
             connection.isVideoMirrored = false
         }
+        // A connection records without stabilization unless the app asks for it,
+        // unlike the Camera app. Only the file is stabilized, not the preview.
+        if connection.isVideoStabilizationSupported,
+           let format = videoInput?.device.activeFormat,
+           let mode = Self.videoStabilizationMode(isSupported: format.isVideoStabilizationModeSupported) {
+            connection.preferredVideoStabilizationMode = mode
+        }
+    }
+
+    /// The smoothest stabilization the camera's format supports. Each step
+    /// crops the frame a little more, which suits a hand-held recording.
+    nonisolated static func videoStabilizationMode(
+        isSupported: (AVCaptureVideoStabilizationMode) -> Bool
+    ) -> AVCaptureVideoStabilizationMode? {
+        [.cinematicExtended, .cinematic, .standard].first(where: isSupported)
     }
 
     // Photos invokes both handlers on an arbitrary serial queue. Keep this bridge
@@ -796,8 +819,23 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
         }
     }
 
+    /// Camera types in order of preference. A discovery session returns its
+    /// devices in this order, so a wide angle camera wins wherever one exists.
+    nonisolated static let preferredCameraDeviceTypes: [AVCaptureDevice.DeviceType] = [
+        .builtInWideAngleCamera,
+        .builtInUltraWideCamera
+    ]
+
     nonisolated private static func cameraDevice(position: AVCaptureDevice.Position) -> AVCaptureDevice? {
-        AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position)
+        // iPhone Duo's front camera is a virtual device that follows whichever
+        // of the inner and outer cameras faces the person. Only a discovery
+        // session finds it, because `AVCaptureDevice.default(_:for:position:)`
+        // never returns an ultra wide camera.
+        AVCaptureDevice.DiscoverySession(
+            deviceTypes: preferredCameraDeviceTypes,
+            mediaType: .video,
+            position: position
+        ).devices.first
     }
 
     nonisolated private static func makePendingRecordingURL() throws -> URL {
@@ -860,6 +898,25 @@ final class CaptureController: NSObject, AVCaptureAudioDataOutputSampleBufferDel
     }
 
     private func installSessionObservers() {
+        notificationTokens.append(
+            NotificationCenter.default.addObserver(
+                forName: AVAudioSession.routeChangeNotification,
+                object: nil,
+                queue: nil
+            ) { [weak self] notification in
+                let reason = (notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt)
+                    .flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
+                // A new device arriving or the old one leaving is when the
+                // preferred input needs re-resolving. Ignore category changes
+                // and overrides so we do not fight the capture session.
+                guard reason == .newDeviceAvailable || reason == .oldDeviceUnavailable else { return }
+                Task { @MainActor [weak self] in
+                    guard let self, self.session.isRunning, self.audioInput != nil else { return }
+                    MicrophoneSelection.apply(MicrophoneSelection.load())
+                    self.activeMicrophoneName = MicrophoneSelection.activeInputName
+                }
+            }
+        )
         notificationTokens.append(
             NotificationCenter.default.addObserver(
                 forName: AVCaptureSession.wasInterruptedNotification,
