@@ -516,6 +516,7 @@ private struct ExpandedScriptEditor: View {
                 .background(AppBackground().ignoresSafeArea())
                 .navigationTitle("Edit Script")
                 .navigationBarTitleDisplayMode(.inline)
+                .keepEditorNavigationBarVisible()
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") {
@@ -559,6 +560,17 @@ private struct ExpandedScriptEditor: View {
     private func useSuggestedLanguage() {
         guard let localeIdentifier = languageSuggestions.useSuggestedLocale() else { return }
         model.speechLocaleIdentifier = localeIdentifier
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func keepEditorNavigationBarVisible() -> some View {
+        if #available(iOS 27.0, *) {
+            toolbarMinimizationBehavior(.never, for: .navigationBar)
+        } else {
+            self
+        }
     }
 }
 
