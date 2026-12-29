@@ -990,7 +990,9 @@ struct NotchOverlayView: View {
                 },
                 onManualScroll: { scrolling, newProgress in
                     isUserScrolling = scrolling
-                    if !scrolling {
+                    // Word Tracking browsing is navigation-only: keep the
+                    // tracked position until the user taps a word.
+                    if !scrolling && listeningMode != .wordTracking {
                         speechRecognizer.playback.seek(to: max(0, min(Double(words.count), newProgress)))
                     }
                 },
@@ -1525,7 +1527,9 @@ struct FloatingOverlayView: View {
                 },
                 onManualScroll: { scrolling, newProgress in
                     isUserScrolling = scrolling
-                    if !scrolling {
+                    // Word Tracking browsing is navigation-only: keep the
+                    // tracked position until the user taps a word.
+                    if !scrolling && listeningMode != .wordTracking {
                         speechRecognizer.playback.seek(to: max(0, min(Double(words.count), newProgress)))
                     }
                 },
