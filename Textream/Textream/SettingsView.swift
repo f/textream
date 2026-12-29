@@ -1191,6 +1191,7 @@ struct SettingsView: View {
     @State private var availableScreens: [NSScreen] = []
 
     private var externalTab: some View {
+        ScrollView(.vertical, showsIndicators: true) {
         VStack(alignment: .leading, spacing: 14) {
             Text("Show the teleprompter on an external display or Sidecar iPad.")
                 .font(.system(size: 11))
@@ -1239,11 +1240,99 @@ struct SettingsView: View {
                     onRefresh: { refreshScreens() },
                     emptyMessage: "No external displays detected. Connect a display or enable Sidecar."
                 )
+
+                Divider()
+
+                HStack {
+                    Text("Text Area")
+                        .font(.system(size: 13, weight: .medium))
+                    Spacer()
+                    Button("Reset") {
+                        settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
+                        settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
+                        settings.externalFontScale = 1
+                        settings.externalTextAreaVerticalPosition = 0.5
+                        settings.resetExternalPadding()
+                    }
+                    .controlSize(.small)
+                    .disabled(settings.isExternalTextLayoutDefault)
+                }
+
+                Text("Size of the text area on the external display, relative to the screen. Useful for iPads in a prompter hood or rigs with a smaller visible area. Font size is relative to the automatic size for the text area. Top/bottom padding is relative to the text area height, left/right to its width.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+
+                externalTextAreaSlider(title: "Width", value: $settings.externalTextAreaWidth)
+                externalTextAreaSlider(title: "Height", value: $settings.externalTextAreaHeight)
+                externalTextAreaSlider(
+                    title: "Vertical Position",
+                    value: $settings.externalTextAreaVerticalPosition,
+                    range: 0...1
+                )
+                .disabled(settings.externalTextAreaHeight >= NotchSettings.externalTextAreaMaxScale - 0.001)
+                if settings.externalTextAreaHeight >= NotchSettings.externalTextAreaMaxScale - 0.001 {
+                    Text("Reduce Height below 100% to move the text area up or down.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+                externalTextAreaSlider(
+                    title: "Font Size",
+                    value: $settings.externalFontScale,
+                    range: NotchSettings.externalFontScaleRange
+                )
+
+                Text("Padding")
+                    .font(.system(size: 12, weight: .medium))
+                    .padding(.top, 4)
+
+                HStack(alignment: .top, spacing: 16) {
+                    VStack(spacing: 10) {
+                        externalPaddingSlider(title: "Top", value: $settings.externalPaddingTop)
+                        externalPaddingSlider(title: "Bottom", value: $settings.externalPaddingBottom)
+                    }
+                    VStack(spacing: 10) {
+                        externalPaddingSlider(title: "Left", value: $settings.externalPaddingLeft)
+                        externalPaddingSlider(title: "Right", value: $settings.externalPaddingRight)
+                    }
+                }
             }
-            Spacer()
         }
         .padding(16)
+        }
         .onAppear { refreshScreens() }
+    }
+
+    private func externalTextAreaSlider(
+        title: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double> = NotchSettings.externalTextAreaMinScale...NotchSettings.externalTextAreaMaxScale,
+        step: Double = 0.05
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("\(Int((value.wrappedValue * 100).rounded()))%")
+                    .font(.system(size: 11, weight: .regular, design: .monospaced))
+                    .foregroundStyle(.tertiary)
+            }
+            Slider(
+                value: value,
+                in: range,
+                step: step
+            )
+        }
+    }
+
+    private func externalPaddingSlider(title: String, value: Binding<Double>) -> some View {
+        externalTextAreaSlider(
+            title: title,
+            value: value,
+            range: NotchSettings.externalPaddingRange,
+            step: 0.01
+        )
     }
 
     // MARK: - Remote Tab
@@ -1592,6 +1681,11 @@ struct SettingsView: View {
         settings.externalDisplayMode = .off
         settings.externalScreenID = 0
         settings.mirrorAxis = .horizontal
+        settings.externalTextAreaWidth = NotchSettings.externalTextAreaMaxScale
+        settings.externalTextAreaHeight = NotchSettings.externalTextAreaMaxScale
+        settings.externalFontScale = 1
+        settings.externalTextAreaVerticalPosition = 0.5
+        settings.resetExternalPadding()
         settings.listeningMode = .wordTracking
         settings.scrollSpeed = 3
         settings.showElapsedTime = true
