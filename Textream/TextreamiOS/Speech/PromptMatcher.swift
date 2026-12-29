@@ -79,7 +79,7 @@ struct PromptMatcher {
 
     private func characterLevelMatch(spoken: String) -> Int {
         let remainingSource = String(source.text.dropFirst(matchStartOffset))
-        let sourceCharacters = Array(remainingSource.lowercased())
+        let sourceCharacters = Array(Self.foldCase(remainingSource))
         let spokenCharacters = Array(Self.normalize(spoken))
         var sourceIndex = 0
         var spokenIndex = 0
@@ -151,7 +151,7 @@ struct PromptMatcher {
 
     private func wordLevelMatch(spoken: String) -> Int {
         let sourceWords = source.words.drop(while: { $0.characterRange.upperBound <= matchStartOffset })
-        let spokenWords = splitPromptTextIntoWords(spoken.lowercased())
+        let spokenWords = splitPromptTextIntoWords(Self.foldCase(spoken))
         var sourceIndex = sourceWords.startIndex
         var spokenIndex = 0
 
@@ -163,7 +163,7 @@ struct PromptMatcher {
             }
 
             let precedingCharacters = max(0, matchStartOffset - current.characterRange.lowerBound)
-            let sourceWord = current.text.dropFirst(precedingCharacters).lowercased()
+            let sourceWord = Self.foldCase(String(current.text.dropFirst(precedingCharacters)))
                 .filter { $0.isLetter || $0.isNumber }
             let spokenWord = spokenWords[spokenIndex].filter { $0.isLetter || $0.isNumber }
             if sourceWord == spokenWord || Self.isFuzzyMatch(sourceWord, spokenWord) {
@@ -192,7 +192,7 @@ struct PromptMatcher {
                 for skip in 1...maximumSourceSkip {
                     let next = sourceWords[sourceIndex + skip]
                     guard !next.isAnnotation else { continue }
-                    let readableText = next.text.lowercased().filter { $0.isLetter || $0.isNumber }
+                    let readableText = Self.foldCase(next.text).filter { $0.isLetter || $0.isNumber }
                     if readableText == spokenWord || Self.isFuzzyMatch(readableText, spokenWord) {
                         sourceIndex += skip
                         foundSource = true
@@ -253,7 +253,27 @@ struct PromptMatcher {
         return row[secondCharacters.count]
     }
 
+    /// Lowercases `text` and folds the Turkish dotted and dotless I (I, İ, i, ı)
+    /// to a plain `i`, whatever the script's language. Plain `lowercased()` maps
+    /// `I` to `i` (Turkish expects `ı`) and `İ` to `i` + U+0307, so "Işık" never
+    /// matched "ışık" and "İstanbul" never matched "istanbul". Each Character
+    /// stays one Character, so offsets into the original text remain valid.
+    static func foldCase(_ text: String) -> String {
+        var scalars = String.UnicodeScalarView()
+        for scalar in text.lowercased().unicodeScalars {
+            switch scalar {
+            case "\u{0131}":
+                scalars.append("i")
+            case "\u{0307}" where scalars.last == "i":
+                break
+            default:
+                scalars.append(scalar)
+            }
+        }
+        return String(scalars)
+    }
+
     private static func normalize(_ text: String) -> String {
-        text.lowercased().filter { $0.isLetter || $0.isNumber || $0.isWhitespace }
+        foldCase(text).filter { $0.isLetter || $0.isNumber || $0.isWhitespace }
     }
 }
