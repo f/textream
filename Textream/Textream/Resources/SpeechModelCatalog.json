@@ -236,6 +236,100 @@
       "recommended": false
     },
     {
+      "repo_id": "handy-computer/cohere-transcribe-2.0-gguf",
+      "revision": "c5ee570b152bafdede71a08da15a10526d889209",
+      "name": "Cohere Transcribe 2",
+      "description": "Accurate model for 14 languages with automatic language detection and word timestamps. Larger download than Nano.",
+      "architecture": "cohere_v2",
+      "parameters": "2.1B",
+      "base_model": "CohereLabs/cohere-transcribe-2.0",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "pl",
+        "el",
+        "ar",
+        "ja",
+        "zh",
+        "vi",
+        "ko"
+      ],
+      "capabilities": {
+        "streaming": false,
+        "translate": false,
+        "lang_detect": true
+      },
+      "default_quant": "Q8_0",
+      "files": [
+        {
+          "filename": "cohere-transcribe-2.0-Q5_K_M.gguf",
+          "quant": "Q5_K_M",
+          "size_bytes": 1660023168,
+          "sha256": "dc4636fdfaee6f073eedc9f596277571b0d8ae978d5cb350aea1b68f9b1d6c72"
+        },
+        {
+          "filename": "cohere-transcribe-2.0-Q8_0.gguf",
+          "quant": "Q8_0",
+          "size_bytes": 2352361856,
+          "sha256": "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca"
+        }
+      ],
+      "recommended": false
+    },
+    {
+      "repo_id": "handy-computer/cohere-transcribe-2.0-nano-gguf",
+      "revision": "e964315c3683c5c767418452ccce0819f455ac11",
+      "name": "Cohere Transcribe 2 Nano",
+      "description": "Small, fast model for 14 languages with automatic language detection and word timestamps.",
+      "architecture": "cohere_v2",
+      "parameters": "456M",
+      "base_model": "CohereLabs/cohere-transcribe-2.0-nano",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "pl",
+        "el",
+        "ar",
+        "ja",
+        "zh",
+        "vi",
+        "ko"
+      ],
+      "capabilities": {
+        "streaming": false,
+        "translate": false,
+        "lang_detect": true
+      },
+      "default_quant": "Q8_0",
+      "files": [
+        {
+          "filename": "cohere-transcribe-2.0-nano-Q5_K_M.gguf",
+          "quant": "Q5_K_M",
+          "size_bytes": 385788960,
+          "sha256": "b4777c482d026ef4f9b9df26692e41abf0a214cf4324ebbee86756e97c16286f"
+        },
+        {
+          "filename": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+          "quant": "Q8_0",
+          "size_bytes": 527797280,
+          "sha256": "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89"
+        }
+      ],
+      "recommended": false
+    },
+    {
       "repo_id": "handy-computer/cohere-transcribe-03-2026-gguf",
       "revision": "7353b6040bdc1be9e5a3823d99d5fe12afe88264",
       "name": "Cohere Transcribe",

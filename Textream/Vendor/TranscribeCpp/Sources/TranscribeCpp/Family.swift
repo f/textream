@@ -7,7 +7,7 @@ import CTranscribe
 // `transcribe_ext` pointer is handed to the run/begin call; the library copies
 // what it needs before returning.
 
-// MARK: - Run-slot extensions (whisper, sortformer)
+// MARK: - Run-slot extensions (whisper)
 
 public struct WhisperRunOptions: Sendable {
     public var initialPrompt: String?
@@ -46,42 +46,12 @@ public struct WhisperRunOptions: Sendable {
     }
 }
 
-/// Sortformer streaming operating point (latency / accuracy trade-off).
-/// The menu is discrete (jointly-tuned bundles), not a latency dial;
-/// `.default` keeps the GGUF-shipped checkpoint configuration.
-/// `.veryHighLatency` (~30 s lookahead) is the offline-file operating
-/// point; `.lowLatency` (~1 s) is the real-time point.
-public enum SortformerPreset: Sendable {
-    case `default`
-    case veryHighLatency
-    case highLatency
-    case lowLatency
-
-    var cValue: transcribe_sortformer_preset {
-        switch self {
-        case .default: return TRANSCRIBE_SORTFORMER_PRESET_DEFAULT
-        case .veryHighLatency: return TRANSCRIBE_SORTFORMER_PRESET_VERY_HIGH_LATENCY
-        case .highLatency: return TRANSCRIBE_SORTFORMER_PRESET_HIGH_LATENCY
-        case .lowLatency: return TRANSCRIBE_SORTFORMER_PRESET_LOW_LATENCY
-        }
-    }
-}
-
-/// Sortformer diarizer options (run slot). Sortformer produces speaker
-/// segments, no text; read results via the speaker-segment accessors.
-public struct SortformerStreamOptions: Sendable {
-    public var preset: SortformerPreset?
-    public init(preset: SortformerPreset? = nil) { self.preset = preset }
-}
-
 public enum RunExtension: Sendable {
     case whisper(WhisperRunOptions)
-    case sortformer(SortformerStreamOptions)
 
     var kind: UInt32 {
         switch self {
         case .whisper: return TRANSCRIBE_EXT_KIND_WHISPER_RUN
-        case .sortformer: return TRANSCRIBE_EXT_KIND_SORTFORMER_STREAM
         }
     }
 }
@@ -109,11 +79,6 @@ func withRunExtension<R>(
             c.initial_prompt = prompt
             return try withUnsafePointer(to: &c.ext) { try body($0) }
         }
-    case .sortformer(let o):
-        var c = transcribe_sortformer_stream_ext()
-        transcribe_sortformer_stream_ext_init(&c)
-        if let v = o.preset { c.preset = v.cValue }
-        return try withUnsafePointer(to: &c.ext) { try body($0) }
     }
 }
 
@@ -193,6 +158,93 @@ func withStreamExtension<R>(
     }
 }
 
+// MARK: - DIARIZE_RUN-slot extensions
+
+/// Sortformer streaming operating point (latency / accuracy trade-off).
+/// The menu is discrete (jointly-tuned bundles), not a latency dial;
+/// `.default` keeps the GGUF-shipped checkpoint configuration.
+/// `.veryHighLatency` (~30 s lookahead) is the offline-file operating
+/// point; `.lowLatency` (~1 s) is the real-time point.
+public enum SortformerPreset: Sendable {
+    case `default`
+    case veryHighLatency
+    case highLatency
+    case lowLatency
+
+    var cValue: transcribe_sortformer_preset {
+        switch self {
+        case .default: return TRANSCRIBE_SORTFORMER_PRESET_DEFAULT
+        case .veryHighLatency: return TRANSCRIBE_SORTFORMER_PRESET_VERY_HIGH_LATENCY
+        case .highLatency: return TRANSCRIBE_SORTFORMER_PRESET_HIGH_LATENCY
+        case .lowLatency: return TRANSCRIBE_SORTFORMER_PRESET_LOW_LATENCY
+        }
+    }
+}
+
+/// Sortformer options for `DiarizeSession.run`.
+public struct SortformerDiarizeOptions: Sendable {
+    public var preset: SortformerPreset?
+    public init(preset: SortformerPreset? = nil) { self.preset = preset }
+}
+
+/// Nemotron-3-Diarization streaming operating point. Latency = chunk +
+/// lookahead: `.veryHighLatency` 30.4 s (the offline point; also
+/// `.default`), `.lowLatency` 1.04 s, `.veryLowLatency` 0.64 s,
+/// `.ultraLowLatency` 0.32 s. Smaller chunks cost more compute.
+public enum Nemotron3DiarPreset: Sendable {
+    case `default`
+    case veryHighLatency
+    case lowLatency
+    case veryLowLatency
+    case ultraLowLatency
+
+    var cValue: transcribe_nemotron3_diar_preset {
+        switch self {
+        case .default: return TRANSCRIBE_NEMOTRON3_DIAR_PRESET_DEFAULT
+        case .veryHighLatency: return TRANSCRIBE_NEMOTRON3_DIAR_PRESET_VERY_HIGH_LATENCY
+        case .lowLatency: return TRANSCRIBE_NEMOTRON3_DIAR_PRESET_LOW_LATENCY
+        case .veryLowLatency: return TRANSCRIBE_NEMOTRON3_DIAR_PRESET_VERY_LOW_LATENCY
+        case .ultraLowLatency: return TRANSCRIBE_NEMOTRON3_DIAR_PRESET_ULTRA_LOW_LATENCY
+        }
+    }
+}
+
+/// Nemotron-3-Diarization options for `DiarizeSession.run`.
+public struct Nemotron3DiarDiarizeOptions: Sendable {
+    public var preset: Nemotron3DiarPreset?
+    public init(preset: Nemotron3DiarPreset? = nil) { self.preset = preset }
+}
+
+public enum DiarizeExtension: Sendable {
+    case sortformer(SortformerDiarizeOptions)
+    case nemotron3Diar(Nemotron3DiarDiarizeOptions)
+
+    var kind: UInt32 {
+        switch self {
+        case .sortformer: return TRANSCRIBE_EXT_KIND_SORTFORMER_DIARIZE
+        case .nemotron3Diar: return TRANSCRIBE_EXT_KIND_NEMOTRON3_DIAR_DIARIZE
+        }
+    }
+}
+
+func withDiarizeExtension<R>(
+    _ ext: DiarizeExtension?, _ body: (UnsafePointer<transcribe_ext>?) throws -> R
+) rethrows -> R {
+    guard let ext else { return try body(nil) }
+    switch ext {
+    case .sortformer(let o):
+        var c = transcribe_sortformer_diarize_ext()
+        transcribe_sortformer_diarize_ext_init(&c)
+        if let v = o.preset { c.preset = v.cValue }
+        return try withUnsafePointer(to: &c.ext) { try body($0) }
+    case .nemotron3Diar(let o):
+        var c = transcribe_nemotron3_diar_diarize_ext()
+        transcribe_nemotron3_diar_diarize_ext_init(&c)
+        if let v = o.preset { c.preset = v.cValue }
+        return try withUnsafePointer(to: &c.ext) { try body($0) }
+    }
+}
+
 // MARK: - Acceptance probe
 
 extension Model {
@@ -203,5 +255,9 @@ extension Model {
     /// Whether this model accepts the given stream extension on the STREAM slot.
     public func accepts(_ family: StreamExtension) -> Bool {
         transcribe_model_accepts_ext_kind(ptr, TRANSCRIBE_EXT_SLOT_STREAM, family.kind)
+    }
+    /// Whether this model accepts the given extension on the DIARIZE_RUN slot.
+    public func accepts(_ family: DiarizeExtension) -> Bool {
+        transcribe_model_accepts_ext_kind(ptr, TRANSCRIBE_EXT_SLOT_DIARIZE_RUN, family.kind)
     }
 }
