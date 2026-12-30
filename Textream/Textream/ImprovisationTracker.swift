@@ -95,9 +95,17 @@ struct ImprovisationTracker {
                 // Probably reading. The next result settles it, so don't count
                 // these words as unmatched meanwhile.
                 guard isConfirmed else { return .hold }
-                matchedSpokenCount = spoken.count
-                unmatchedWordCount = 0
-                return .advance
+                // The matcher can creep through a single word on stray letters.
+                // Only a word that resembles it restarts the count.
+                if passed.count != 1 || fresh.contains(where: { Self.resembles($0, passed[0]) }) {
+                    matchedSpokenCount = spoken.count
+                    unmatchedWordCount = 0
+                    return .advance
+                }
+                if fresh.count < settings.wordsToPause {
+                    unmatchedWordCount = fresh.count
+                    return .advance
+                }
             }
         }
 
@@ -131,6 +139,12 @@ struct ImprovisationTracker {
                 zip(word, scriptWord).prefix { $0 == $1 }.count >= distinctiveLength
             }
         }
+    }
+
+    private static func resembles(_ spoken: String, _ scriptWord: String) -> Bool {
+        let common = zip(spoken, scriptWord).prefix { $0 == $1 }.count
+        return common >= min(distinctiveLength, spoken.count, scriptWord.count)
+            || isIdeographic(scriptWord)
     }
 
     /// Live transcripts can end in half a word. Wait for the rest of it before

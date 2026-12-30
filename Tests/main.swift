@@ -198,6 +198,13 @@ final class ImprovisationTrackerTests {
         var tracker = ImprovisationTracker()
         expectEqual(evaluate(&tracker, "do seu né eu", candidate: script.count), .advance)
     }
+    func testCreepingThroughOneWordDoesNotRestartTheCount() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "tarde", candidate: position + 2), .advance)
+        expectEqual(evaluate(&tracker, "tarde gente tudo", candidate: position + 4), .advance)
+        expectEqual(tracker.unmatchedWordCount, 3)
+        expectEqual(evaluate(&tracker, "tarde gente tudo bem", candidate: position + 6), .pause)
+    }
     func testHalfASpokenScriptWordDoesNotPause() {
         var tracker = ImprovisationTracker()
         expectEqual(evaluate(&tracker, "então gente eu pess"), .hold)
@@ -266,10 +273,11 @@ improvisationTests.testMatchedWordsRestartTheCount()
 improvisationTests.testShortWordCannotSkipScriptWords()
 improvisationTests.testTwoShortScriptWordsKeepReading()
 improvisationTests.testScriptWordsBeforeAMisheardWordKeepReading()
+improvisationTests.testCreepingThroughOneWordDoesNotRestartTheCount()
 improvisationTests.testHalfASpokenScriptWordDoesNotPause()
 improvisationTests.testUnconfirmedMatchIsNotCountedAsImprovisation()
 improvisationTests.testExactWordsAdvanceWhenTheMatcherMissesThem()
 improvisationTests.testResumesOnlyAfterTheConfiguredExactRun()
 improvisationTests.testResumesWhenTheSentenceIsRestarted()
-print("22 navigation tests, 3 alignment tests, 10 improvisation tests; \(failures) failed")
+print("22 navigation tests, 3 alignment tests, 11 improvisation tests; \(failures) failed")
 exit(failures == 0 ? 0 : 1)
