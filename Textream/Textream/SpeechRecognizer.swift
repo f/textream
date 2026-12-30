@@ -1115,10 +1115,11 @@ class SpeechRecognizer {
 
         let settings = NotchSettings.shared
         if isImprovising, !settings.improvisationEnabled { resetImprovisation() }
-        let candidate = isImprovising ? nil : committableOffset(spoken: spoken)
+        let match = isImprovising ? nil : forwardMatch(spoken: spoken)
+        let candidate = match?.offset
 
         guard settings.improvisationEnabled else {
-            if let candidate { recognizedCharCount = candidate }
+            if let match, match.isConfirmed { recognizedCharCount = match.offset }
             return
         }
 
@@ -1128,6 +1129,7 @@ class SpeechRecognizer {
             annotationRanges: annotationRanges,
             current: recognizedCharCount,
             candidate: candidate,
+            isConfirmed: match?.isConfirmed ?? false,
             settings: settings.improvisationSettings
         )
         switch decision {
@@ -1144,8 +1146,9 @@ class SpeechRecognizer {
         }
     }
 
-    /// The forward offset the matcher is confident enough to commit, if any.
-    private func committableOffset(spoken: String) -> Int? {
+    /// The forward offset the matcher found, if any, and whether it is confident
+    /// enough to commit it.
+    private func forwardMatch(spoken: String) -> (offset: Int, isConfirmed: Bool)? {
         // Strategy 1: character-level fuzzy match from the start offset
         let charResult = charLevelMatch(spoken: spoken)
 
@@ -1183,14 +1186,14 @@ class SpeechRecognizer {
 
         // Small forward movements (< 1 word length) are always allowed
         // to keep the highlight responsive for normal reading
-        return SpeechTextAlignment.shouldCommit(
+        return (candidate, SpeechTextAlignment.shouldCommit(
             characterResult: charResult,
             wordResult: wordResult,
             current: recognizedCharCount,
             rawCandidate: rawCandidate,
             candidate: candidate,
             confirmed: confirmed
-        ) ? candidate : nil
+        ))
     }
 
     private func advancePastAnnotations(from offset: Int) -> Int {

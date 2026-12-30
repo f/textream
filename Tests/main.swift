@@ -194,10 +194,28 @@ final class ImprovisationTrackerTests {
         var tracker = ImprovisationTracker()
         expectEqual(evaluate(&tracker, "nosso do seu", candidate: script.count - "Mac.".count), .advance)
     }
+    func testScriptWordsBeforeAMisheardWordKeepReading() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "do seu né eu", candidate: script.count), .advance)
+    }
     func testHalfASpokenScriptWordDoesNotPause() {
         var tracker = ImprovisationTracker()
         expectEqual(evaluate(&tracker, "então gente eu pess"), .hold)
         expectEqual(evaluate(&tracker, "então gente eu pessoal", candidate: position + 9), .advance)
+    }
+    func testUnconfirmedMatchIsNotCountedAsImprovisation() {
+        var tracker = ImprovisationTracker()
+        let words = ["pessoal", "que", "fica", "logo", "abaixo"]
+        let decision = tracker.evaluate(
+            spoken: words, script: script, annotationRanges: [], current: position,
+            candidate: position + 30, isConfirmed: false, settings: .init())
+        expectEqual(decision, .hold)
+        expectEqual(tracker.unmatchedWordCount, 0)
+    }
+    func testExactWordsAdvanceWhenTheMatcherMissesThem() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "ficou pessoal que fica logo"), .resume(at: position + 23))
+        expectFalse(tracker.isImprovising)
     }
     func testResumesOnlyAfterTheConfiguredExactRun() {
         var tracker = ImprovisationTracker()
@@ -247,8 +265,11 @@ improvisationTests.testPausesAfterTheConfiguredNumberOfUnmatchedWords()
 improvisationTests.testMatchedWordsRestartTheCount()
 improvisationTests.testShortWordCannotSkipScriptWords()
 improvisationTests.testTwoShortScriptWordsKeepReading()
+improvisationTests.testScriptWordsBeforeAMisheardWordKeepReading()
 improvisationTests.testHalfASpokenScriptWordDoesNotPause()
+improvisationTests.testUnconfirmedMatchIsNotCountedAsImprovisation()
+improvisationTests.testExactWordsAdvanceWhenTheMatcherMissesThem()
 improvisationTests.testResumesOnlyAfterTheConfiguredExactRun()
 improvisationTests.testResumesWhenTheSentenceIsRestarted()
-print("22 navigation tests, 3 alignment tests, 7 improvisation tests; \(failures) failed")
+print("22 navigation tests, 3 alignment tests, 10 improvisation tests; \(failures) failed")
 exit(failures == 0 ? 0 : 1)

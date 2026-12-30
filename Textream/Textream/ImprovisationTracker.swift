@@ -60,13 +60,15 @@ struct ImprovisationTracker {
 
     /// - Parameters:
     ///   - spoken: the transcript since the last anchor, split into words.
-    ///   - candidate: the forward offset the matcher wants to commit, if any.
+    ///   - candidate: the forward offset the matcher found, if any.
+    ///   - isConfirmed: false while the matcher waits for another result to agree.
     mutating func evaluate(
         spoken: [String],
         script: String,
         annotationRanges: [Range<Int>],
         current: Int,
         candidate: Int?,
+        isConfirmed: Bool = true,
         settings: Settings
     ) -> Decision {
         let spoken = spoken.map(Self.normalize).filter { !$0.isEmpty }
@@ -90,6 +92,9 @@ struct ImprovisationTracker {
         if let candidate, candidate > current {
             let passed = words.filter { $0.end > current && $0.start < candidate }.map(\.text)
             if Self.isSupported(passed: passed, by: fresh) {
+                // Probably reading. The next result settles it, so don't count
+                // these words as unmatched meanwhile.
+                guard isConfirmed else { return .hold }
                 matchedSpokenCount = spoken.count
                 unmatchedWordCount = 0
                 return .advance
@@ -99,6 +104,14 @@ struct ImprovisationTracker {
         unmatchedWordCount = fresh.count
         guard unmatchedWordCount >= settings.wordsToPause,
               !Self.mayCompleteScriptWord(fresh.last, words: words, current: current) else { return .hold }
+        // The matcher can miss words that were read correctly. What would end an
+        // improvisation also proves that none has started.
+        if let offset = Self.resumeOffset(
+            spoken: fresh, words: words, current: current, needed: settings.wordsToResume
+        ), offset > current {
+            reset()
+            return .resume(at: offset)
+        }
         beginImprovising()
         return .pause
     }
@@ -108,8 +121,11 @@ struct ImprovisationTracker {
     /// words in a row behind it.
     private static func isSupported(passed: [String], by fresh: [String]) -> Bool {
         guard passed.count > 1, !passed.contains(where: isIdeographic) else { return true }
-        let run = zip(passed.reversed(), fresh.reversed()).prefix { $0 == $1 }.count
-        if run >= min(passed.count, 2) { return true }
+        // The pair can be anywhere: a burst may end in a misheard word.
+        let hasExactPair = zip(fresh, fresh.dropFirst()).contains { spoken in
+            zip(passed, passed.dropFirst()).contains { $0 == spoken }
+        }
+        if hasExactPair { return true }
         return fresh.contains { word in
             word.count >= distinctiveLength && passed.contains { scriptWord in
                 zip(word, scriptWord).prefix { $0 == $1 }.count >= distinctiveLength
