@@ -1,0 +1,191 @@
+//
+//  ImprovisationTracker.swift
+//  Textream
+//
+//  Decides when Word Tracking should hold its position because the speaker has
+//  left the script, and when they are reading it again.
+//
+
+import Foundation
+
+struct ImprovisationTracker {
+    struct Settings: Equatable {
+        /// Unmatched spoken words in a row that pause tracking.
+        var wordsToPause = 4
+        /// Exact script words in a row that resume it.
+        var wordsToResume = 2
+    }
+
+    enum Decision: Equatable {
+        /// Move to the position the matcher proposed.
+        case advance
+        case hold
+        /// The speaker just left the script.
+        case pause
+        /// The speaker is reading again; continue from this character offset.
+        case resume(at: Int)
+    }
+
+    private struct ScriptWord {
+        let text: String
+        let start: Int
+        let end: Int
+        let endsSentence: Bool
+    }
+
+    /// Words shorter than this ("o", "que", "the") turn up in any sentence, so
+    /// they are never enough on their own to prove where the speaker is.
+    private static let distinctiveLength = 4
+    private static let maximumWordsAhead = 12
+    private static let maximumWordsBehind = 40
+
+    private(set) var isImprovising = false
+    private(set) var unmatchedWordCount = 0
+    /// Spoken words already accounted for when the position last moved.
+    private var matchedSpokenCount = 0
+
+    mutating func reset() {
+        self = ImprovisationTracker()
+    }
+
+    mutating func beginImprovising() {
+        reset()
+        isImprovising = true
+    }
+
+    /// The recognizer started over with an empty transcript.
+    mutating func transcriptRestarted() {
+        matchedSpokenCount = 0
+    }
+
+    /// - Parameters:
+    ///   - spoken: the transcript since the last anchor, split into words.
+    ///   - candidate: the forward offset the matcher wants to commit, if any.
+    mutating func evaluate(
+        spoken: [String],
+        script: String,
+        annotationRanges: [Range<Int>],
+        current: Int,
+        candidate: Int?,
+        settings: Settings
+    ) -> Decision {
+        let spoken = spoken.map(Self.normalize).filter { !$0.isEmpty }
+        let words = Self.words(in: script, annotationRanges: annotationRanges)
+
+        if isImprovising {
+            guard let offset = Self.resumeOffset(
+                spoken: spoken, words: words, current: current, needed: settings.wordsToResume
+            ) else { return .hold }
+            reset()
+            return .resume(at: offset)
+        }
+
+        if spoken.count < matchedSpokenCount {
+            // A much shorter transcript is a new one; otherwise the recognizer
+            // only merged or dropped a few words.
+            matchedSpokenCount = spoken.count < matchedSpokenCount / 2 ? 0 : spoken.count
+        }
+        let fresh = Array(spoken.dropFirst(matchedSpokenCount))
+
+        if let candidate, candidate > current {
+            let passed = words.filter { $0.end > current && $0.start < candidate }.map(\.text)
+            if Self.isSupported(passed: passed, by: fresh) {
+                matchedSpokenCount = spoken.count
+                unmatchedWordCount = 0
+                return .advance
+            }
+        }
+
+        unmatchedWordCount = fresh.count
+        guard unmatchedWordCount >= settings.wordsToPause,
+              !Self.mayCompleteScriptWord(fresh.last, words: words, current: current) else { return .hold }
+        beginImprovising()
+        return .pause
+    }
+
+    /// The matcher skips script words to find a match, so a stray "o" can move
+    /// it several words. Accept a skip only with a distinctive word or two exact
+    /// words in a row behind it.
+    private static func isSupported(passed: [String], by fresh: [String]) -> Bool {
+        guard passed.count > 1, !passed.contains(where: isIdeographic) else { return true }
+        let run = zip(passed.reversed(), fresh.reversed()).prefix { $0 == $1 }.count
+        if run >= min(passed.count, 2) { return true }
+        return fresh.contains { word in
+            word.count >= distinctiveLength && passed.contains { scriptWord in
+                zip(word, scriptWord).prefix { $0 == $1 }.count >= distinctiveLength
+            }
+        }
+    }
+
+    /// Live transcripts can end in half a word. Wait for the rest of it before
+    /// deciding that the speaker left the script.
+    private static func mayCompleteScriptWord(_ newest: String?, words: [ScriptWord], current: Int) -> Bool {
+        guard let newest else { return false }
+        return words.lazy.filter { $0.end > current }.prefix(6).contains {
+            $0.text.count > newest.count && $0.text.hasPrefix(newest)
+        }
+    }
+
+    private static func resumeOffset(
+        spoken: [String], words: [ScriptWord], current: Int, needed: Int
+    ) -> Int? {
+        guard !spoken.isEmpty, !words.isEmpty else { return nil }
+        let next = words.firstIndex { $0.end > current } ?? words.count
+        // Speakers often restart the sentence they were interrupted in.
+        var first = next
+        while first > 0, next - first < maximumWordsBehind, !words[first - 1].endsSentence {
+            first -= 1
+        }
+        let last = min(words.count, next + maximumWordsAhead)
+
+        var best: (length: Int, distance: Int, offset: Int)?
+        // The newest word may still be incomplete, so also try the one before.
+        for spokenEnd in [spoken.count, spoken.count - 1] where spokenEnd > 0 {
+            for index in first..<last {
+                var length = 0
+                while length < spokenEnd, index - length >= first,
+                      spoken[spokenEnd - 1 - length] == words[index - length].text {
+                    length += 1
+                }
+                guard length > 0 else { continue }
+                // Going back loses the place if it is wrong, so ask for more.
+                let required = index < next ? needed + 1 : needed
+                let isDistinctive = words[(index - length + 1)...index].contains {
+                    $0.text.count >= distinctiveLength
+                }
+                guard length >= (isDistinctive ? required : required + 2) else { continue }
+                let distance = abs(index - next)
+                if best == nil || length > best!.length
+                    || (length == best!.length && distance < best!.distance) {
+                    best = (length, distance, index + 1 < words.count ? words[index + 1].start : words[index].end)
+                }
+            }
+            if best != nil { break }
+        }
+        return best?.offset
+    }
+
+    private static func words(in script: String, annotationRanges: [Range<Int>]) -> [ScriptWord] {
+        var words: [ScriptWord] = []
+        var offset = 0
+        for raw in script.split(separator: " ", omittingEmptySubsequences: false) {
+            let start = offset
+            offset += raw.count + 1
+            let text = normalize(String(raw))
+            guard !text.isEmpty, !annotationRanges.contains(where: { $0.contains(start) }) else { continue }
+            words.append(ScriptWord(
+                text: text, start: start, end: start + raw.count,
+                endsSentence: raw.last.map { ".!?…。！？".contains($0) } ?? false
+            ))
+        }
+        return words
+    }
+
+    private nonisolated static func normalize(_ word: String) -> String {
+        word.lowercased().filter { $0.isLetter || $0.isNumber }
+    }
+
+    private nonisolated static func isIdeographic(_ word: String) -> Bool {
+        word.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) || (0x3400...0x9FFF).contains($0.value) }
+    }
+}

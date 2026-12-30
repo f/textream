@@ -312,6 +312,8 @@ struct ExternalDisplayView: View {
                         Spacer()
                     }
 
+                    ImprovisationButton(speechRecognizer: speechRecognizer, size: 40)
+
                     PrompterNavigationControls(size: 40)
 
                     if listeningMode != .classic {

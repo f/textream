@@ -1051,6 +1051,8 @@ struct NotchOverlayView: View {
                     Spacer(minLength: 0)
                 }
 
+                ImprovisationButton(speechRecognizer: speechRecognizer)
+
                 PrompterNavigationControls()
 
                 if content.pageCount > 1 {
@@ -1571,6 +1573,8 @@ struct FloatingOverlayView: View {
                 } else {
                     Spacer()
                 }
+
+                ImprovisationButton(speechRecognizer: speechRecognizer)
 
                 PrompterNavigationControls()
 

@@ -161,6 +161,60 @@ final class SpeechTextAlignmentTests {
     }
 }
 
+final class ImprovisationTrackerTests {
+    private let script = "Este é o seu teleprompter pessoal, que fica logo abaixo do notch do seu Mac."
+    private var position: Int { "Este é o seu teleprompter ".count }
+
+    private func evaluate(_ tracker: inout ImprovisationTracker, _ spoken: String, candidate: Int? = nil,
+                          pause: Int = 4, resume: Int = 2) -> ImprovisationTracker.Decision {
+        tracker.evaluate(spoken: spoken.split(separator: " ").map(String.init), script: script,
+                         annotationRanges: [], current: position, candidate: candidate,
+                         settings: .init(wordsToPause: pause, wordsToResume: resume))
+    }
+    func testPausesAfterTheConfiguredNumberOfUnmatchedWords() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "então gente eu"), .hold)
+        expectEqual(tracker.unmatchedWordCount, 3)
+        expectEqual(evaluate(&tracker, "então gente eu queria"), .pause)
+        expectTrue(tracker.isImprovising)
+    }
+    func testMatchedWordsRestartTheCount() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "então gente eu"), .hold)
+        expectEqual(evaluate(&tracker, "então gente eu pessoal", candidate: position + 9), .advance)
+        expectEqual(tracker.unmatchedWordCount, 0)
+        expectEqual(evaluate(&tracker, "então gente eu pessoal bom olha só"), .hold)
+    }
+    // Catches a common short word carrying the position over several script words.
+    func testShortWordCannotSkipScriptWords() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "acho que", candidate: position + 13), .hold)
+    }
+    func testTwoShortScriptWordsKeepReading() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "nosso do seu", candidate: script.count - "Mac.".count), .advance)
+    }
+    func testHalfASpokenScriptWordDoesNotPause() {
+        var tracker = ImprovisationTracker()
+        expectEqual(evaluate(&tracker, "então gente eu pess"), .hold)
+        expectEqual(evaluate(&tracker, "então gente eu pessoal", candidate: position + 9), .advance)
+    }
+    func testResumesOnlyAfterTheConfiguredExactRun() {
+        var tracker = ImprovisationTracker()
+        tracker.beginImprovising()
+        expectEqual(evaluate(&tracker, "meu cachorro pessoal"), .hold)
+        expectEqual(evaluate(&tracker, "meu cachorro pessoal que", resume: 3), .hold)
+        expectEqual(evaluate(&tracker, "meu cachorro pessoal que"), .resume(at: position + 13))
+        expectFalse(tracker.isImprovising)
+    }
+    func testResumesWhenTheSentenceIsRestarted() {
+        var tracker = ImprovisationTracker()
+        tracker.beginImprovising()
+        expectEqual(evaluate(&tracker, "voltando este é"), .hold)
+        expectEqual(evaluate(&tracker, "voltando este é o"), .resume(at: "Este é o ".count))
+    }
+}
+
 let tests = PromptNavigationTests()
 tests.testRewindsOneViewportToStartOfTargetLine()
 tests.testRewindClampsAtBeginning()
@@ -188,5 +242,13 @@ let alignmentTests = SpeechTextAlignmentTests()
 alignmentTests.testCharacterMatchAloneDoesNotAdvance()
 alignmentTests.testCharacterMatchNeverPassesMatchedWords()
 alignmentTests.testWordMatchLeadsWhenCharacterScanFallsBehind()
-print("22 navigation tests, 3 alignment tests; \(failures) failed")
+let improvisationTests = ImprovisationTrackerTests()
+improvisationTests.testPausesAfterTheConfiguredNumberOfUnmatchedWords()
+improvisationTests.testMatchedWordsRestartTheCount()
+improvisationTests.testShortWordCannotSkipScriptWords()
+improvisationTests.testTwoShortScriptWordsKeepReading()
+improvisationTests.testHalfASpokenScriptWordDoesNotPause()
+improvisationTests.testResumesOnlyAfterTheConfiguredExactRun()
+improvisationTests.testResumesWhenTheSentenceIsRestarted()
+print("22 navigation tests, 3 alignment tests, 7 improvisation tests; \(failures) failed")
 exit(failures == 0 ? 0 : 1)
