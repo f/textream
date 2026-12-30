@@ -7,6 +7,8 @@ xcrun swiftc \
   -module-cache-path "$ROOT/Textream/build/TestModuleCache" \
   "$ROOT/Textream/Textream/PromptNavigation.swift" \
   "$ROOT/Textream/Textream/PrompterKeyboardShortcuts.swift" \
+  "$ROOT/Textream/Textream/SpeechTextAlignment.swift" \
+  "$ROOT/Textream/Textream/ImprovisationTracker.swift" \
   "$ROOT/Tests/main.swift" \
   -o "$TEST_DIR/navigation-tests"
 "$TEST_DIR/navigation-tests"

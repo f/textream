@@ -158,9 +158,47 @@ class SpeechRecognizer {
     /// against the text at the new offset.
     private var lastJumpAt: Date = .distantPast
 
+    private var improvisation = ImprovisationTracker()
+    /// True while Word Tracking holds its position because the speaker left the script.
+    private(set) var isImprovising = false
+    private(set) var unmatchedWordCount = 0
+
+    /// Holds the current position until the script is read again, or continues from it.
+    func toggleImprovising() {
+        if isImprovising {
+            jumpTo(charOffset: recognizedCharCount)
+        } else {
+            improvisation.beginImprovising()
+            holdPosition(after: lastSpokenText)
+        }
+    }
+
+    private func resetImprovisation() {
+        improvisation.reset()
+        publishImprovisation()
+    }
+
+    private func publishImprovisation() {
+        if isImprovising != improvisation.isImprovising {
+            isImprovising = improvisation.isImprovising
+        }
+        if unmatchedWordCount != improvisation.unmatchedWordCount {
+            unmatchedWordCount = improvisation.unmatchedWordCount
+        }
+    }
+
+    /// Match only speech that comes after `transcript`, from the current position.
+    private func holdPosition(after transcript: String) {
+        matchStartOffset = recognizedCharCount
+        recentMatchPositions = []
+        spokenAnchorPrefix = transcript
+        publishImprovisation()
+    }
+
     /// Update the source text while preserving the current recognized char count.
     /// Used by Director Mode to live-edit unread text without resetting read progress.
     func updateText(_ text: String, preservingCharCount: Int) {
+        resetImprovisation()
         let words = splitTextIntoWords(text)
         let collapsed = words.joined(separator: " ")
         sourceText = collapsed
@@ -188,6 +226,7 @@ class SpeechRecognizer {
         recognizedCharCount = targetOffset
         matchStartOffset = targetOffset
         recentMatchPositions = []
+        resetImprovisation()
         if isListening && (distance > 500 || !audioEngine.isRunning) {
             // Far jump, or the engine died without a config-change callback —
             // fall back to a full restart (also refreshes contextualStrings).
@@ -199,6 +238,7 @@ class SpeechRecognizer {
     }
 
     func start(with text: String) {
+        resetImprovisation()
         // Clean up any previous session immediately so pending restarts
         // and stale taps are removed before the async auth callback fires.
         cleanupRecognition()
@@ -349,6 +389,7 @@ class SpeechRecognizer {
     }
 
     func forceStop() {
+        resetImprovisation()
         shouldListen = false
         sessionGeneration &+= 1
         isListening = false
@@ -364,6 +405,7 @@ class SpeechRecognizer {
     func resume() {
         guard !sourceText.isEmpty else { return }
         cleanupRecognition()
+        resetImprovisation()
         retryCount = 0
         recognizedCharCount = advancePastAnnotations(from: recognizedCharCount)
         matchStartOffset = recognizedCharCount
@@ -481,6 +523,7 @@ class SpeechRecognizer {
         // lastSpokenText must be cleared alongside the anchor)
         spokenAnchorPrefix = ""
         lastSpokenText = ""
+        improvisation.transcriptRestarted()
 
         // Create a fresh engine so it picks up the current hardware format.
         // AVAudioEngine caches the device format internally and reset() alone
@@ -787,6 +830,9 @@ class SpeechRecognizer {
                     // progress so old transcripts can't be re-matched.
                     self.matchStartOffset = self.recognizedCharCount
                     self.recentMatchPositions = []
+                    // The anchor belongs to the previous window's transcript.
+                    self.spokenAnchorPrefix = ""
+                    self.improvisation.transcriptRestarted()
                 }
                 self.retryCount = 0
                 self.lastSpokenText = text
@@ -931,6 +977,7 @@ class SpeechRecognizer {
         // ever produces.
         spokenAnchorPrefix = ""
         lastSpokenText = ""
+        improvisation.transcriptRestarted()
 
         // Cancel any pending restart to avoid stale beginRecognition clobbering this session
         pendingRestart?.cancel()
@@ -1066,6 +1113,42 @@ class SpeechRecognizer {
         }
         guard !spoken.isEmpty else { return }
 
+        let settings = NotchSettings.shared
+        if isImprovising, !settings.improvisationEnabled { resetImprovisation() }
+        let match = isImprovising ? nil : forwardMatch(spoken: spoken)
+        let candidate = match?.offset
+
+        guard settings.improvisationEnabled else {
+            if let match, match.isConfirmed { recognizedCharCount = match.offset }
+            return
+        }
+
+        let decision = improvisation.evaluate(
+            spoken: splitTextIntoWords(spoken),
+            script: sourceText,
+            annotationRanges: annotationRanges,
+            current: recognizedCharCount,
+            candidate: candidate,
+            isConfirmed: match?.isConfirmed ?? false,
+            settings: settings.improvisationSettings
+        )
+        switch decision {
+        case .advance:
+            if let candidate { recognizedCharCount = candidate }
+            publishImprovisation()
+        case .hold:
+            publishImprovisation()
+        case .pause:
+            holdPosition(after: fullSpoken)
+        case .resume(let offset):
+            recognizedCharCount = advancePastAnnotations(from: offset)
+            holdPosition(after: fullSpoken)
+        }
+    }
+
+    /// The forward offset the matcher found, if any, and whether it is confident
+    /// enough to commit it.
+    private func forwardMatch(spoken: String) -> (offset: Int, isConfirmed: Bool)? {
         // Strategy 1: character-level fuzzy match from the start offset
         let charResult = charLevelMatch(spoken: spoken)
 
@@ -1079,7 +1162,7 @@ class SpeechRecognizer {
 
         let rawCandidate = min(matchStartOffset + best, sourceText.count)
         let candidate = advancePastAnnotations(from: rawCandidate)
-        guard candidate > recognizedCharCount else { return }
+        guard candidate > recognizedCharCount else { return nil }
 
         // Confidence gating: require 2-of-3 recent results to agree on
         // forward movement to avoid single-result false-positive jumps.
@@ -1103,16 +1186,14 @@ class SpeechRecognizer {
 
         // Small forward movements (< 1 word length) are always allowed
         // to keep the highlight responsive for normal reading
-        if SpeechTextAlignment.shouldCommit(
+        return (candidate, SpeechTextAlignment.shouldCommit(
             characterResult: charResult,
             wordResult: wordResult,
             current: recognizedCharCount,
             rawCandidate: rawCandidate,
             candidate: candidate,
             confirmed: confirmed
-        ) {
-            recognizedCharCount = candidate
-        }
+        ))
     }
 
     private func advancePastAnnotations(from offset: Int) -> Int {

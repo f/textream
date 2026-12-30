@@ -41,9 +41,12 @@ enum SpeechTextAlignment {
     }
 
     static func bestOffset(characterResult: Int, wordResult: Int, agreementTolerance: Int = 20) -> Int {
-        abs(characterResult - wordResult) <= agreementTolerance
+        // The character scan re-syncs on any shared letter, so unrelated speech
+        // makes it drift forward. Never let it pass the words actually matched.
+        guard characterResult < wordResult else { return wordResult }
+        return wordResult - characterResult <= agreementTolerance
             ? (characterResult + wordResult) / 2
-            : max(characterResult, wordResult)
+            : wordResult
     }
 
     static func shouldCommit(

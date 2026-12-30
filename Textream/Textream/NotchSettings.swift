@@ -437,6 +437,26 @@ class NotchSettings {
         didSet { UserDefaults.standard.set(listeningMode.rawValue, forKey: "listeningMode") }
     }
 
+    /// Hold the position in Word Tracking when the speaker leaves the script.
+    var improvisationEnabled: Bool {
+        didSet { UserDefaults.standard.set(improvisationEnabled, forKey: "improvisationEnabled") }
+    }
+
+    var improvisationPauseWords: Int {
+        didSet { UserDefaults.standard.set(improvisationPauseWords, forKey: "improvisationPauseWords") }
+    }
+
+    var improvisationResumeWords: Int {
+        didSet { UserDefaults.standard.set(improvisationResumeWords, forKey: "improvisationResumeWords") }
+    }
+
+    static let improvisationPauseRange = 2...10
+    static let improvisationResumeRange = 1...5
+
+    var improvisationSettings: ImprovisationTracker.Settings {
+        .init(wordsToPause: improvisationPauseWords, wordsToResume: improvisationResumeWords)
+    }
+
     /// Which speech recognition engine drives Word Tracking.
     var speechEngine: SpeechEngine {
         didSet { UserDefaults.standard.set(speechEngine.rawValue, forKey: "speechEngine") }
@@ -560,6 +580,11 @@ class NotchSettings {
         self.externalScreenID = UInt32(savedScreenID)
         self.mirrorAxis = MirrorAxis(rawValue: UserDefaults.standard.string(forKey: "mirrorAxis") ?? "") ?? .horizontal
         self.listeningMode = ListeningMode(rawValue: UserDefaults.standard.string(forKey: "listeningMode") ?? "") ?? .wordTracking
+        self.improvisationEnabled = UserDefaults.standard.bool(forKey: "improvisationEnabled")
+        let savedPauseWords = UserDefaults.standard.integer(forKey: "improvisationPauseWords")
+        self.improvisationPauseWords = Self.improvisationPauseRange.contains(savedPauseWords) ? savedPauseWords : 4
+        let savedResumeWords = UserDefaults.standard.integer(forKey: "improvisationResumeWords")
+        self.improvisationResumeWords = Self.improvisationResumeRange.contains(savedResumeWords) ? savedResumeWords : 2
         self.speechEngine = SpeechEngine(rawValue: UserDefaults.standard.string(forKey: "speechEngine") ?? "") ?? .apple
         self.localModelFilename = UserDefaults.standard.string(forKey: "localModelFilename") ?? ""
         let savedSpeed = UserDefaults.standard.double(forKey: "scrollSpeed")

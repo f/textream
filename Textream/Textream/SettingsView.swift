@@ -836,6 +836,10 @@ struct SettingsView: View {
                               ? "Stop the active teleprompter before testing guidance."
                               : "Listen with the selected engine and show its transcription.")
                     }
+
+                    Divider()
+
+                    ImprovisationSettingsSection(settings: settings, isPrompterActive: isPrompterActive)
                 }
 
                 if settings.listeningMode != .classic {
@@ -1594,6 +1598,9 @@ struct SettingsView: View {
         settings.mirrorAxis = .horizontal
         settings.listeningMode = .wordTracking
         settings.scrollSpeed = 3
+        settings.improvisationEnabled = false
+        settings.improvisationPauseWords = 4
+        settings.improvisationResumeWords = 2
         settings.showElapsedTime = true
         settings.hideFromScreenShare = true
         settings.keepScreenAwake = false
