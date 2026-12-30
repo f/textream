@@ -1032,6 +1032,33 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
     }
 
     @Test
+    func matcherIgnoresSpeechThatIsNotInTheScript() {
+        let script = "Welcome to Textream! This is your personal teleprompter."
+        var matcher = PromptMatcher(source: PromptScript(script))
+        var transcript = ""
+
+        for word in "hey folks before we start let me check the camera".split(separator: " ") {
+            transcript += (transcript.isEmpty ? "" : " ") + word
+            #expect(matcher.match(transcript: transcript) == 0)
+        }
+    }
+
+    @Test
+    func matcherHoldsDuringAnAsideAndResumesWithTheScript() {
+        let script = "Boas-vindas ao Textream! Este é o seu teleprompter pessoal, que fica logo abaixo do notch."
+        var matcher = PromptMatcher(source: PromptScript(script))
+        let read = "boas-vindas ao textream este"
+        let position = matcher.match(transcript: read)
+        #expect(position == "Boas-vindas ao Textream! Este ".count)
+
+        let aside = read + " bom gente hoje vamos falar sobre gravação"
+        #expect(matcher.match(transcript: aside) == position)
+
+        let resumed = matcher.match(transcript: aside + " este é o seu teleprompter pessoal")
+        #expect(resumed > "Boas-vindas ao Textream! Este é o seu teleprompter".count)
+    }
+
+    @Test
     func matcherNeverMovesBackward() {
         var matcher = PromptMatcher(source: PromptScript("one two three four five six"))
         let forward = matcher.match(transcript: "one two three four")

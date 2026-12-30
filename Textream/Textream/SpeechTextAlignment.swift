@@ -77,21 +77,22 @@ enum SpeechTextAlignment {
     }
 
     /// Combine the character-level and word-level match results into a single
-    /// forward offset. When they roughly agree, average them. When they
-    /// disagree, prefer the further match: the word-level scan advances
-    /// in-order and monotonically, so trusting it lets fast reading catch up
-    /// instead of being dragged back by the brittle character scan that
-    /// desyncs over long spans. `shouldCommit` still gates single-strategy
-    /// (one result is zero) jumps behind confirmation.
+    /// forward offset. The word-level scan sets the limit: the character scan
+    /// re-syncs on any shared letter, so unrelated speech always makes it
+    /// drift forward, and it must never move the highlight past the words that
+    /// were actually matched. When the word-level scan is further ahead, average
+    /// the two if they roughly agree, otherwise trust the words so fast reading
+    /// can catch up instead of being dragged back by the character scan.
     static func bestOffset(
         characterResult: Int,
         wordResult: Int,
         agreementTolerance: Int = 20
     ) -> Int {
-        if abs(characterResult - wordResult) <= agreementTolerance {
+        guard characterResult < wordResult else { return wordResult }
+        if wordResult - characterResult <= agreementTolerance {
             return (characterResult + wordResult) / 2
         }
-        return max(characterResult, wordResult)
+        return wordResult
     }
 
     static func shouldCommit(
