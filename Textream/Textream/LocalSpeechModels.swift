@@ -38,11 +38,11 @@ enum LocalModelError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFileType:
-            return "Only Whisper-family .bin and .gguf models can be imported."
+            return String(localized: "Only Whisper-family .bin and .gguf models can be imported.")
         case .alreadyExists(let name):
-            return "A model named \"\(name)\" already exists. Delete it first to replace it."
+            return String(localized: "A model named \"\(name)\" already exists. Delete it first to replace it.")
         case .notFound(let name):
-            return "The model \"\(name)\" was not found in the models folder."
+            return String(localized: "The model \"\(name)\" was not found in the models folder.")
         }
     }
 }

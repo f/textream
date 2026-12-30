@@ -283,29 +283,29 @@ struct GuidanceTestSheet: View {
     }
 
     private var statusTitle: String {
-        if dictation.error != nil { return "Couldn't Listen" }
-        if dictation.isFinalizing { return "Finishing…" }
+        if dictation.error != nil { return String(localized: "Couldn't Listen") }
+        if dictation.isFinalizing { return String(localized: "Finishing…") }
         if dictation.isStarting {
-            return engine == .local ? "Loading the Model…" : "Getting Ready…"
+            return engine == .local ? String(localized: "Loading the Model…") : String(localized: "Getting Ready…")
         }
-        if dictation.isRecording { return "Say Something" }
-        return "Listening Stopped"
+        if dictation.isRecording { return String(localized: "Say Something") }
+        return String(localized: "Listening Stopped")
     }
 
     private var statusMessage: String {
         if let error = dictation.error { return error }
         if dictation.isFinalizing {
-            return "Writing the last words from the local model."
+            return String(localized: "Writing the last words from the local model.")
         }
         if dictation.isRecording {
-            return "Speak normally. Textream will write what it hears below."
+            return String(localized: "Speak normally. Textream will write what it hears below.")
         }
         if dictation.isStarting {
             return engine == .local
-                ? "The first start can take a moment while the model loads."
-                : "Starting Apple Speech and the selected microphone."
+                ? String(localized: "The first start can take a moment while the model loads.")
+                : String(localized: "Starting Apple Speech and the selected microphone.")
         }
-        return "Start listening to try the guidance engine again."
+        return String(localized: "Start listening to try the guidance engine again.")
     }
 
     var body: some View {
@@ -342,7 +342,7 @@ struct GuidanceTestSheet: View {
                 GroupBox("Transcription") {
                     ScrollViewReader { proxy in
                         ScrollView {
-                            Text(transcript.isEmpty ? "Your words will appear here." : transcript)
+                            Text(transcript.isEmpty ? String(localized: "Your words will appear here.") : transcript)
                                 .font(.body)
                                 .foregroundStyle(transcript.isEmpty ? .tertiary : .primary)
                                 .textSelection(.enabled)

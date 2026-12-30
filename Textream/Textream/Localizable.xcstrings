@@ -1,0 +1,3039 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "\"%@\" arrived corrupt and was deleted. Retry the download." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” chegou corrompido e foi apagado. Tente baixar de novo."
+          }
+        }
+      }
+    },
+    "\"%@\" is already installed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” já está instalado."
+          }
+        }
+      }
+    },
+    "\"%@\" is not a repo id. Use owner/name, for example handy-computer/whisper-tiny-gguf." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não é um repositório válido. Use dono/nome, por exemplo handy-computer/whisper-tiny-gguf."
+          }
+        }
+      }
+    },
+    "%@ could not be read. Check the spelling, and note that private and gated repos are not supported." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler %@. Confira a grafia; repositórios privados ou restritos não são compatíveis."
+          }
+        }
+      }
+    },
+    "%@ does not exist on Hugging Face." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não existe no Hugging Face."
+          }
+        }
+      }
+    },
+    "%@ has no GGUF model files Textream can run." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não tem arquivos de modelo GGUF que o Textream consiga usar."
+          }
+        }
+      }
+    },
+    "%@ is already in the list." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ já está na lista."
+          }
+        }
+      }
+    },
+    "%@ is private or gated, so Textream cannot download from it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ é privado ou restrito, então o Textream não consegue baixar dele."
+          }
+        }
+      }
+    },
+    "%@ · %llu MB" : {
+      "shouldTranslate" : false
+    },
+    "%@ — %llu MB" : {
+      "shouldTranslate" : false
+    },
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld%%" : {
+      "shouldTranslate" : false
+    },
+    "%lldpx" : {
+      "shouldTranslate" : false
+    },
+    "%lld×%lld" : {
+      "shouldTranslate" : false
+    },
+    "%llu of %llu MB" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%llu de %llu MB"
+          }
+        }
+      }
+    },
+    "1 second" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 segundo"
+          }
+        }
+      }
+    },
+    "3 seconds" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 segundos"
+          }
+        }
+      }
+    },
+    "5 seconds" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 segundos"
+          }
+        }
+      }
+    },
+    "A draggable window you can place anywhere. Always on top." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma janela que você pode arrastar para qualquer lugar. Sempre à frente."
+          }
+        }
+      }
+    },
+    "A free, open-source teleprompter that highlights your script in real-time as you speak." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um teleprompter gratuito e de código aberto que destaca o roteiro em tempo real enquanto você fala."
+          }
+        }
+      }
+    },
+    "A model named \"%@\" already exists. Delete it first to replace it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já existe um modelo chamado “%@”. Apague-o antes de substituí-lo."
+          }
+        }
+      }
+    },
+    "About Textream" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre o Textream"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar"
+          }
+        }
+      }
+    },
+    "Add Model" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar modelo"
+          }
+        }
+      }
+    },
+    "Add Model Repository" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar repositório de modelos"
+          }
+        }
+      }
+    },
+    "Add Page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar página"
+          }
+        }
+      }
+    },
+    "Added" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionado"
+          }
+        }
+      }
+    },
+    "Adding repository…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionando repositório…"
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avançado"
+          }
+        }
+      }
+    },
+    "Ag" : {
+      "shouldTranslate" : false
+    },
+    "All" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos"
+          }
+        }
+      }
+    },
+    "Amount" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensidade"
+          }
+        }
+      }
+    },
+    "Anchored below the notch at the top of your screen." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preso abaixo do notch, no topo da tela."
+          }
+        }
+      }
+    },
+    "App Language" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma do app"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparência"
+          }
+        }
+      }
+    },
+    "Apple Speech" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fala da Apple"
+          }
+        }
+      }
+    },
+    "Audio engine failed: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha no sistema de áudio: %@"
+          }
+        }
+      }
+    },
+    "Audio input format is unsupported." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O formato da entrada de áudio não é compatível."
+          }
+        }
+      }
+    },
+    "Audio input is unavailable." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A entrada de áudio não está disponível."
+          }
+        }
+      }
+    },
+    "Auto Next Page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima página automática"
+          }
+        }
+      }
+    },
+    "Auto-scrolls at a constant speed. No microphone needed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rola sozinho em velocidade constante. Não precisa de microfone."
+          }
+        }
+      }
+    },
+    "Automatically advance to the next page after a countdown." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avança sozinho para a próxima página após uma contagem regressiva."
+          }
+        }
+      }
+    },
+    "Back one screen" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar uma tela"
+          }
+        }
+      }
+    },
+    "Beginning of the script" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início do roteiro"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul"
+          }
+        }
+      }
+    },
+    "Both" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos"
+          }
+        }
+      }
+    },
+    "Bright" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forte"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "Centered" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No centro"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar atualizações…"
+          }
+        }
+      }
+    },
+    "Classic" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clássico"
+          }
+        }
+      }
+    },
+    "Conversion Required" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso converter o arquivo"
+          }
+        }
+      }
+    },
+    "Could not check for updates.\n%@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível buscar atualizações.\n%@"
+          }
+        }
+      }
+    },
+    "Could not parse the release information." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler as informações da versão."
+          }
+        }
+      }
+    },
+    "Couldn't Listen" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ouvir"
+          }
+        }
+      }
+    },
+    "Couldn't load the local model \"%@\": %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar o modelo local “%@”: %@"
+          }
+        }
+      }
+    },
+    "Countdown" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contagem regressiva"
+          }
+        }
+      }
+    },
+    "Cue Brightness" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brilho das marcações"
+          }
+        }
+      }
+    },
+    "Cue Color" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cor das marcações"
+          }
+        }
+      }
+    },
+    "Delete Model" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar modelo"
+          }
+        }
+      }
+    },
+    "Delete Page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar página"
+          }
+        }
+      }
+    },
+    "Dim" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fraco"
+          }
+        }
+      }
+    },
+    "Dimensions" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensões"
+          }
+        }
+      }
+    },
+    "Director" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diretor"
+          }
+        }
+      }
+    },
+    "Director Mode" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo Diretor"
+          }
+        }
+      }
+    },
+    "Director Mode lets a remote person control your teleprompter script in real-time via a web browser. The editor will be disabled while active." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Modo Diretor permite que outra pessoa controle o roteiro à distância, em tempo real, pelo navegador. O editor fica desativado enquanto ele estiver ativo."
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispensar"
+          }
+        }
+      }
+    },
+    "Dismiss language suggestion" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispensar sugestão de idioma"
+          }
+        }
+      }
+    },
+    "Display" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitor"
+          }
+        }
+      }
+    },
+    "Display a running timer while the teleprompter is active." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra um cronômetro enquanto o teleprompter está ativo."
+          }
+        }
+      }
+    },
+    "Display recently recognized words while using Word Tracking." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra as palavras reconhecidas há pouco no modo Seguir palavras."
+          }
+        }
+      }
+    },
+    "Do you want to save your changes before opening another file?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deseja salvar as alterações antes de abrir outro arquivo?"
+          }
+        }
+      }
+    },
+    "Donate" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doar"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído"
+          }
+        }
+      }
+    },
+    "Done!" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído!"
+          }
+        }
+      }
+    },
+    "Download" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixar"
+          }
+        }
+      }
+    },
+    "Download a model from the All tab or import one from your Mac." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixe um modelo na aba Todos ou importe um do seu Mac."
+          }
+        }
+      }
+    },
+    "Download speech models that run entirely on this Mac." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixe modelos de voz que funcionam inteiramente neste Mac."
+          }
+        }
+      }
+    },
+    "Downloading %lld models — %lld%%" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixando %lld modelos — %lld%%"
+          }
+        }
+      }
+    },
+    "Downloading %lld%%" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixando %lld%%"
+          }
+        }
+      }
+    },
+    "Drop PowerPoint (.pptx) file" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solte um arquivo do PowerPoint (.pptx)"
+          }
+        }
+      }
+    },
+    "Dyslexia" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dislexia"
+          }
+        }
+      }
+    },
+    "Editor" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        }
+      }
+    },
+    "Elapsed Time" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo decorrido"
+          }
+        }
+      }
+    },
+    "Empty" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazia"
+          }
+        }
+      }
+    },
+    "Enable Director Mode" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar Modo Diretor"
+          }
+        }
+      }
+    },
+    "Enable Remote Connection" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar conexão remota"
+          }
+        }
+      }
+    },
+    "Engine" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconhecimento"
+          }
+        }
+      }
+    },
+    "Enter the name of a public Hugging Face repository that contains compatible model files." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite o nome de um repositório público do Hugging Face que contenha arquivos de modelo compatíveis."
+          }
+        }
+      }
+    },
+    "External" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Externo"
+          }
+        }
+      }
+    },
+    "Failed to extract notes: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao extrair as anotações: %@"
+          }
+        }
+      }
+    },
+    "Failed to open file" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao abrir o arquivo"
+          }
+        }
+      }
+    },
+    "Failed to save file" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao salvar o arquivo"
+          }
+        }
+      }
+    },
+    "Faster" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais rápido"
+          }
+        }
+      }
+    },
+    "Finishing…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizando…"
+          }
+        }
+      }
+    },
+    "Fixed Display" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitor fixo"
+          }
+        }
+      }
+    },
+    "Flipped left-to-right. Standard for prompter mirror rigs." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertido da esquerda para a direita. Padrão em espelhos de teleprompter."
+          }
+        }
+      }
+    },
+    "Flipped on both axes (rotated 180°)." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertido nos dois eixos (girado 180°)."
+          }
+        }
+      }
+    },
+    "Flipped top-to-bottom." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertido de cima para baixo."
+          }
+        }
+      }
+    },
+    "Floating Window" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janela flutuante"
+          }
+        }
+      }
+    },
+    "Follow Cursor" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir o cursor"
+          }
+        }
+      }
+    },
+    "Follow Mouse" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir o mouse"
+          }
+        }
+      }
+    },
+    "Font" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonte"
+          }
+        }
+      }
+    },
+    "For Keynote or Google Slides,\nexport as PPTX first." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para Keynote ou Google Slides,\nexporte antes como PPTX."
+          }
+        }
+      }
+    },
+    "Forward one screen" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avançar uma tela"
+          }
+        }
+      }
+    },
+    "Fullscreen" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tela cheia"
+          }
+        }
+      }
+    },
+    "Fullscreen teleprompter on the selected display." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teleprompter em tela cheia no monitor selecionado."
+          }
+        }
+      }
+    },
+    "Fullscreen teleprompter on the selected display. Press Esc to stop." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teleprompter em tela cheia no monitor selecionado. Pressione Esc para parar."
+          }
+        }
+      }
+    },
+    "Getting Ready…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando…"
+          }
+        }
+      }
+    },
+    "GitHub" : {
+      "shouldTranslate" : false
+    },
+    "Glass Effect" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efeito de vidro"
+          }
+        }
+      }
+    },
+    "Go to Beginning (⌘↑)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir para o início (⌘↑)"
+          }
+        }
+      }
+    },
+    "Green" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde"
+          }
+        }
+      }
+    },
+    "Guidance" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz"
+          }
+        }
+      }
+    },
+    "Guidance uses the selected language when supported. Some models detect the spoken language in Test Guidance." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acompanhamento usa o idioma selecionado, quando compatível. Alguns modelos detectam o idioma falado em Testar voz."
+          }
+        }
+      }
+    },
+    "Height" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altura"
+          }
+        }
+      }
+    },
+    "Hide from Screen Sharing" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar no compartilhamento de tela"
+          }
+        }
+      }
+    },
+    "Hide the overlay from screen recordings and video calls." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculta o teleprompter em gravações de tela e chamadas de vídeo."
+          }
+        }
+      }
+    },
+    "Highlight Color" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cor do destaque"
+          }
+        }
+      }
+    },
+    "Horizontal" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizontal"
+          }
+        }
+      }
+    },
+    "Horizontally flipped for use with a prompter mirror rig." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertido na horizontal, para uso com espelho de teleprompter."
+          }
+        }
+      }
+    },
+    "Hugging Face Repository…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositório do Hugging Face…"
+          }
+        }
+      }
+    },
+    "Import Error" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erro na importação"
+          }
+        }
+      }
+    },
+    "Import Speech Model" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar modelo de voz"
+          }
+        }
+      }
+    },
+    "Imported Models" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos importados"
+          }
+        }
+      }
+    },
+    "Imported file · %llu MB" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo importado · %llu MB"
+          }
+        }
+      }
+    },
+    "Importing…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importando…"
+          }
+        }
+      }
+    },
+    "In Use" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em uso"
+          }
+        }
+      }
+    },
+    "Installed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalados"
+          }
+        }
+      }
+    },
+    "Instant" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imediato"
+          }
+        }
+      }
+    },
+    "Jump to page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir para a página"
+          }
+        }
+      }
+    },
+    "Keep Screen Awake" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter tela ligada"
+          }
+        }
+      }
+    },
+    "Keyboard Shortcuts" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atalhos de teclado"
+          }
+        }
+      }
+    },
+    "Keyboard shortcuts" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atalhos de teclado"
+          }
+        }
+      }
+    },
+    "Keynote files can't be imported directly" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível importar arquivos do Keynote diretamente"
+          }
+        }
+      }
+    },
+    "Keynote files can't be imported directly. Please export your Keynote presentation as PowerPoint (.pptx) first, then drop the exported file here." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível importar arquivos do Keynote diretamente. Exporte antes a apresentação do Keynote como PowerPoint (.pptx) e solte aqui o arquivo exportado."
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais tarde"
+          }
+        }
+      }
+    },
+    "Less transparent" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos transparente"
+          }
+        }
+      }
+    },
+    "Listen Again" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir de novo"
+          }
+        }
+      }
+    },
+    "Listen with the selected engine and show its transcription." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouve com o reconhecimento selecionado e mostra a transcrição."
+          }
+        }
+      }
+    },
+    "Listening Stopped" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuta parada"
+          }
+        }
+      }
+    },
+    "Live" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao vivo"
+          }
+        }
+      }
+    },
+    "Loading the Model…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando o modelo…"
+          }
+        }
+      }
+    },
+    "Local Model" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo local"
+          }
+        }
+      }
+    },
+    "Local model streaming failed: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha na transcrição ao vivo do modelo local: %@"
+          }
+        }
+      }
+    },
+    "Local model transcription failed: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha na transcrição do modelo local: %@"
+          }
+        }
+      }
+    },
+    "Low" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixo"
+          }
+        }
+      }
+    },
+    "Made by Fatih Kadir Akin" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feito por Fatih Kadir Akin"
+          }
+        }
+      }
+    },
+    "Makes the overlay see-through so desktop content shows through." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixa a janela transparente para mostrar o que está atrás."
+          }
+        }
+      }
+    },
+    "Manage Models…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciar modelos…"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médio"
+          }
+        }
+      }
+    },
+    "Microphone" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microfone"
+          }
+        }
+      }
+    },
+    "Microphone Unavailable" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microfone indisponível"
+          }
+        }
+      }
+    },
+    "Microphone access denied. Open System Settings → Privacy & Security → Microphone to allow Textream." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso ao microfone negado. Abra Ajustes do Sistema → Privacidade e Segurança → Microfone e permita o Textream."
+          }
+        }
+      }
+    },
+    "Microphone access denied. Open System Settings → Privacy & Security → Microphone." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso ao microfone negado. Abra Ajustes do Sistema → Privacidade e Segurança → Microfone."
+          }
+        }
+      }
+    },
+    "Microphone authorization is unavailable." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A autorização do microfone não está disponível."
+          }
+        }
+      }
+    },
+    "Mirror" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espelhado"
+          }
+        }
+      }
+    },
+    "Mirror Axis" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eixo do espelhamento"
+          }
+        }
+      }
+    },
+    "Model File…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo de modelo…"
+          }
+        }
+      }
+    },
+    "Models" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos"
+          }
+        }
+      }
+    },
+    "Models marked Live stream words as you speak. Other models update the transcript in batches." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os modelos marcados como Ao vivo mostram as palavras enquanto você fala. Os outros atualizam a transcrição em blocos."
+          }
+        }
+      }
+    },
+    "More actions" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais ações"
+          }
+        }
+      }
+    },
+    "More transparent" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais transparente"
+          }
+        }
+      }
+    },
+    "Near Top" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perto do topo"
+          }
+        }
+      }
+    },
+    "Near Top keeps the previous line visible above the active line." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perto do topo mantém a linha anterior visível acima da linha ativa."
+          }
+        }
+      }
+    },
+    "Next Page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima página"
+          }
+        }
+      }
+    },
+    "Next page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima página"
+          }
+        }
+      }
+    },
+    "Next sentence" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima frase"
+          }
+        }
+      }
+    },
+    "Next word" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima palavra"
+          }
+        }
+      }
+    },
+    "No Installed Models" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum modelo instalado"
+          }
+        }
+      }
+    },
+    "No Models Available" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum modelo disponível"
+          }
+        }
+      }
+    },
+    "No external display output." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é exibido em monitor externo."
+          }
+        }
+      }
+    },
+    "No external displays detected. Connect a display or enable Sidecar." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum monitor externo detectado. Conecte um monitor ou ative o Sidecar."
+          }
+        }
+      }
+    },
+    "No local model selected. Open Settings → Guidance → Manage Models to download one." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum modelo local selecionado. Abra Ajustes → Voz → Gerenciar modelos para baixar um."
+          }
+        }
+      }
+    },
+    "No model selected." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum modelo selecionado."
+          }
+        }
+      }
+    },
+    "No models installed. Open Manage Models to download one from Hugging Face." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum modelo instalado. Abra Gerenciar modelos para baixar um do Hugging Face."
+          }
+        }
+      }
+    },
+    "No presenter notes found in this presentation." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta apresentação não tem anotações do apresentador."
+          }
+        }
+      }
+    },
+    "Not enough disk space: %llu MB needed, %llu MB free." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço em disco insuficiente: são necessários %llu MB e há %llu MB livres."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "shouldTranslate" : false
+    },
+    "Off" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado"
+          }
+        }
+      }
+    },
+    "Only Whisper-family .bin and .gguf models can be imported." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só é possível importar modelos .bin e .gguf da família Whisper."
+          }
+        }
+      }
+    },
+    "Opacity" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opacidade"
+          }
+        }
+      }
+    },
+    "Open %@ on Hugging Face" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %@ no Hugging Face"
+          }
+        }
+      }
+    },
+    "Open File or Presentation…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir arquivo ou apresentação…"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        }
+      }
+    },
+    "Open file or presentation" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir arquivo ou apresentação"
+          }
+        }
+      }
+    },
+    "Orange" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laranja"
+          }
+        }
+      }
+    },
+    "Original idea by Semih Kışlar" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideia original de Semih Kışlar"
+          }
+        }
+      }
+    },
+    "Page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página"
+          }
+        }
+      }
+    },
+    "Pagination" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paginação"
+          }
+        }
+      }
+    },
+    "Pause or resume (Classic), mic on or off (other modes)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar ou retomar (Clássico), ligar ou desligar o microfone (outros modos)"
+          }
+        }
+      }
+    },
+    "Paused at %llu MB. Retry to resume." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausado em %llu MB. Tente de novo para continuar."
+          }
+        }
+      }
+    },
+    "Pink" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa"
+          }
+        }
+      }
+    },
+    "Pinned to Notch" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preso ao notch"
+          }
+        }
+      }
+    },
+    "Please export your Keynote presentation as PowerPoint (.pptx) first:\n\nIn Keynote: File → Export To → PowerPoint" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporte antes a apresentação do Keynote como PowerPoint (.pptx):\n\nNo Keynote: Arquivo → Exportar para → PowerPoint"
+          }
+        }
+      }
+    },
+    "Port" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porta"
+          }
+        }
+      }
+    },
+    "Press Esc to stop the teleprompter." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Esc para parar o teleprompter."
+          }
+        }
+      }
+    },
+    "Prevent display and system sleep while the teleprompter is active." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impede que a tela e o sistema entrem em repouso enquanto o teleprompter está ativo."
+          }
+        }
+      }
+    },
+    "Previous Screen (↑)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tela anterior (↑)"
+          }
+        }
+      }
+    },
+    "Previous Sentence (←)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frase anterior (←)"
+          }
+        }
+      }
+    },
+    "Previous page" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página anterior"
+          }
+        }
+      }
+    },
+    "Previous word" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palavra anterior"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidade"
+          }
+        }
+      }
+    },
+    "Reading" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitura"
+          }
+        }
+      }
+    },
+    "Reading Position" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posição de leitura"
+          }
+        }
+      }
+    },
+    "Reading from director…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lendo o texto do diretor…"
+          }
+        }
+      }
+    },
+    "Recommended" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar"
+          }
+        }
+      }
+    },
+    "Remote" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remoto"
+          }
+        }
+      }
+    },
+    "Remove Repository" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover repositório"
+          }
+        }
+      }
+    },
+    "Reopen Now" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir agora"
+          }
+        }
+      }
+    },
+    "Reopen Textream to change the language." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabra o Textream para mudar o idioma."
+          }
+        }
+      }
+    },
+    "Reopen Textream to change the language?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir o Textream para mudar o idioma?"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir"
+          }
+        }
+      }
+    },
+    "Reset All" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir tudo"
+          }
+        }
+      }
+    },
+    "Reset All Settings?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir todos os ajustes?"
+          }
+        }
+      }
+    },
+    "Restart" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reiniciar"
+          }
+        }
+      }
+    },
+    "Restart required after change" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso reiniciar após a mudança"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar de novo"
+          }
+        }
+      }
+    },
+    "Reveal Models in Finder" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar modelos no Finder"
+          }
+        }
+      }
+    },
+    "Runs a custom speech model on this Mac. Audio never leaves the device." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa um modelo de voz próprio neste Mac. O áudio nunca sai do aparelho."
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar"
+          }
+        }
+      }
+    },
+    "Save As…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar como…"
+          }
+        }
+      }
+    },
+    "Save as" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar como"
+          }
+        }
+      }
+    },
+    "Say Something" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diga alguma coisa"
+          }
+        }
+      }
+    },
+    "Scan the QR code or open the URL with your iPhone, Android or TV browser on the same Wi-Fi network." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneie o QR code ou abra o endereço no navegador do iPhone, Android ou TV na mesma rede Wi-Fi."
+          }
+        }
+      }
+    },
+    "Scroll Speed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade de rolagem"
+          }
+        }
+      }
+    },
+    "Scrolls while you speak, pauses when you're silent." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rola enquanto você fala e pausa quando você fica em silêncio."
+          }
+        }
+      }
+    },
+    "Select a model…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecione um modelo…"
+          }
+        }
+      }
+    },
+    "Separate source line breaks with extra space and three centered dots." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separa as quebras de linha do texto com espaço extra e três pontos centralizados."
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes…"
+          }
+        }
+      }
+    },
+    "Show Last Spoken Words" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar últimas palavras faladas"
+          }
+        }
+      }
+    },
+    "Show Paragraph Dividers" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar divisores de parágrafo"
+          }
+        }
+      }
+    },
+    "Show the teleprompter on an external display or Sidecar iPad." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra o teleprompter em um monitor externo ou iPad com Sidecar."
+          }
+        }
+      }
+    },
+    "Size" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho"
+          }
+        }
+      }
+    },
+    "Slower" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais lento"
+          }
+        }
+      }
+    },
+    "Space" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço"
+          }
+        }
+      }
+    },
+    "Speak normally. Textream will write what it hears below." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fale normalmente. O Textream escreverá abaixo o que ouvir."
+          }
+        }
+      }
+    },
+    "Speech Language" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma da fala"
+          }
+        }
+      }
+    },
+    "Speech Models" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos de voz"
+          }
+        }
+      }
+    },
+    "Speech is currently set to %@." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O idioma da fala está definido como %@."
+          }
+        }
+      }
+    },
+    "Speech recognition isn't supported for the selected language." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O reconhecimento de voz não é compatível com o idioma selecionado."
+          }
+        }
+      }
+    },
+    "Speech recognition not authorized. Open System Settings → Privacy & Security → Speech Recognition to allow Textream." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconhecimento de voz não autorizado. Abra Ajustes do Sistema → Privacidade e Segurança → Reconhecimento de Voz e permita o Textream."
+          }
+        }
+      }
+    },
+    "Speech recognition not authorized. Open System Settings → Privacy & Security → Speech Recognition." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconhecimento de voz não autorizado. Abra Ajustes do Sistema → Privacidade e Segurança → Reconhecimento de Voz."
+          }
+        }
+      }
+    },
+    "Speech recognition stopped: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O reconhecimento de voz parou: %@"
+          }
+        }
+      }
+    },
+    "Speech recognizer is not available." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O reconhecimento de voz não está disponível."
+          }
+        }
+      }
+    },
+    "Start Prompter" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar teleprompter"
+          }
+        }
+      }
+    },
+    "Start listening to try the guidance engine again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comece a ouvir para testar o acompanhamento de novo."
+          }
+        }
+      }
+    },
+    "Start of sentence, then previous sentence" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início da frase e, depois, frase anterior"
+          }
+        }
+      }
+    },
+    "Start prompter" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar teleprompter"
+          }
+        }
+      }
+    },
+    "Starting Apple Speech and the selected microphone." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciando a Fala da Apple e o microfone selecionado."
+          }
+        }
+      }
+    },
+    "Stop Listening" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar de ouvir"
+          }
+        }
+      }
+    },
+    "Stop reading (or close the page list)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar a leitura (ou fechar a lista de páginas)"
+          }
+        }
+      }
+    },
+    "Stop the active teleprompter before testing guidance." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pare o teleprompter ativo antes de testar a voz."
+          }
+        }
+      }
+    },
+    "Switch speech recognition to %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar o reconhecimento de voz para %@"
+          }
+        }
+      }
+    },
+    "System Default" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padrão do sistema"
+          }
+        }
+      }
+    },
+    "Tap a page to jump" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em uma página para ir até ela"
+          }
+        }
+      }
+    },
+    "Target Display" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitor de destino"
+          }
+        }
+      }
+    },
+    "Teleprompter" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teleprompter"
+          }
+        }
+      }
+    },
+    "Test Guidance" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testar voz"
+          }
+        }
+      }
+    },
+    "Textream" : {
+      "shouldTranslate" : false
+    },
+    "Textream %@ is available. You are currently running %@." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Textream %@ está disponível. Você está usando a versão %@."
+          }
+        }
+      }
+    },
+    "Textream %@ is the latest version." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Textream %@ é a versão mais recente."
+          }
+        }
+      }
+    },
+    "Textream Help" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda do Textream"
+          }
+        }
+      }
+    },
+    "The download stopped early: got %llu of %llu bytes. Retry to resume." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O download parou antes do fim: %llu de %llu bytes. Tente de novo para continuar."
+          }
+        }
+      }
+    },
+    "The first start can take a moment while the model loads." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O primeiro início pode demorar um pouco enquanto o modelo carrega."
+          }
+        }
+      }
+    },
+    "The local model \"%@\" is missing from the models folder. Download it again in Settings → Guidance → Manage Models." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo local “%@” não está na pasta de modelos. Baixe-o novamente em Ajustes → Voz → Gerenciar modelos."
+          }
+        }
+      }
+    },
+    "The local model \"%@\" is missing. Download it again in Settings → Guidance → Manage Models." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo local “%@” não foi encontrado. Baixe-o novamente em Ajustes → Voz → Gerenciar modelos."
+          }
+        }
+      }
+    },
+    "The model \"%@\" was not found in the models folder." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo “%@” não foi encontrado na pasta de modelos."
+          }
+        }
+      }
+    },
+    "The model catalog could not be loaded." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar o catálogo de modelos."
+          }
+        }
+      }
+    },
+    "The notch moves to whichever display your mouse is on." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O notch vai para o monitor onde o mouse estiver."
+          }
+        }
+      }
+    },
+    "The notch stays on the selected display." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O notch fica no monitor selecionado."
+          }
+        }
+      }
+    },
+    "The window follows your cursor and sticks to its bottom-right." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A janela segue o cursor e fica no canto inferior direito dele."
+          }
+        }
+      }
+    },
+    "These work while the prompter has keyboard focus. If you've clicked into another app, click the prompter first. Word, sentence and screen jumps stay on the current page and keep it paused if it was paused." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funcionam enquanto o teleprompter está com o foco do teclado. Se você clicou em outro app, clique antes no teleprompter. Os saltos de palavra, frase e tela ficam na página atual e mantêm a pausa, se ela estiver ativa."
+          }
+        }
+      }
+    },
+    "This text looks like %@." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto parece estar em %@."
+          }
+        }
+      }
+    },
+    "This will restore all settings to their defaults." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os ajustes voltarão ao padrão."
+          }
+        }
+      }
+    },
+    "Tracks each word you say and highlights it in real time." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acompanha cada palavra que você diz e a destaca em tempo real."
+          }
+        }
+      }
+    },
+    "Transcription" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrição"
+          }
+        }
+      }
+    },
+    "Transparency" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transparência"
+          }
+        }
+      }
+    },
+    "Unable to create a speech recognition request." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar o reconhecimento de voz."
+          }
+        }
+      }
+    },
+    "Unsupported file format. Please drop a .pptx or .key file." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de arquivo não compatível. Solte um arquivo .pptx ou .key."
+          }
+        }
+      }
+    },
+    "Unsupported file. Drop a PowerPoint (.pptx) file." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo não compatível. Solte um arquivo do PowerPoint (.pptx)."
+          }
+        }
+      }
+    },
+    "Untitled" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem título"
+          }
+        }
+      }
+    },
+    "Update Available" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualização disponível"
+          }
+        }
+      }
+    },
+    "Update Check Failed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao buscar atualizações"
+          }
+        }
+      }
+    },
+    "Use" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar"
+          }
+        }
+      }
+    },
+    "Use %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %@"
+          }
+        }
+      }
+    },
+    "Uses macOS speech recognition. Audio may be processed by Apple." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa o reconhecimento de voz do macOS. O áudio pode ser processado pela Apple."
+          }
+        }
+      }
+    },
+    "Uses ports %@ (HTTP) and %@ (WebSocket)." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa as portas %@ (HTTP) e %@ (WebSocket)."
+          }
+        }
+      }
+    },
+    "Variant" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante"
+          }
+        }
+      }
+    },
+    "Verifying download…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando o arquivo baixado…"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão %@"
+          }
+        }
+      }
+    },
+    "Vertical" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertical"
+          }
+        }
+      }
+    },
+    "Voice-Activated" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado por voz"
+          }
+        }
+      }
+    },
+    "Waiting for director to send script…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando o diretor enviar o roteiro…"
+          }
+        }
+      }
+    },
+    "Waiting to download…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando para baixar…"
+          }
+        }
+      }
+    },
+    "Welcome to Textream! This is your personal teleprompter that sits right below your MacBook's notch. [smile]\n\nAs you read aloud, the text will highlight in real-time, following your voice. The speech recognition matches your words and keeps track of your progress. [pause]\n\nYou can pause at any time, go back and re-read sections, and the highlighting will follow along. When you finish reading all the text, the overlay will automatically close with a smooth animation. [nod]\n\nTry reading this passage out loud to see how the highlighting works. The waveform at the bottom shows your voice activity, and you'll see the last few words you spoke displayed next to it.\n\nHappy presenting! [wave]" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boas-vindas ao Textream! Este é o seu teleprompter pessoal, que fica logo abaixo do notch do seu MacBook. [sorria]\n\nEnquanto você lê em voz alta, o texto é destacado em tempo real, seguindo a sua voz. O reconhecimento de voz compara as suas palavras e acompanha o seu progresso. [pausa]\n\nVocê pode pausar quando quiser, voltar e reler trechos, e o destaque acompanha. Quando você terminar de ler todo o texto, o teleprompter se fecha sozinho com uma animação suave. [acene com a cabeça]\n\nExperimente ler este trecho em voz alta para ver como o destaque funciona. A onda na parte de baixo mostra a atividade da sua voz, e as últimas palavras que você falou aparecem ao lado dela.\n\nBoa apresentação! [acene]"
+          }
+        }
+      }
+    },
+    "While Reading" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante a leitura"
+          }
+        }
+      }
+    },
+    "White" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branco"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largura"
+          }
+        }
+      }
+    },
+    "Word Tracking" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir palavras"
+          }
+        }
+      }
+    },
+    "Word tracking is forced when the director starts reading." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modo Seguir palavras é obrigatório quando o diretor inicia a leitura."
+          }
+        }
+      }
+    },
+    "Writing the last words from the local model." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrevendo as últimas palavras do modelo local."
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amarelo"
+          }
+        }
+      }
+    },
+    "You have unsaved changes" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há alterações não salvas"
+          }
+        }
+      }
+    },
+    "You're Up to Date" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app está atualizado"
+          }
+        }
+      }
+    },
+    "Your script will be kept." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu roteiro será mantido."
+          }
+        }
+      }
+    },
+    "Your words will appear here." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas palavras aparecerão aqui."
+          }
+        }
+      }
+    },
+    "owner/name" : {
+      "shouldTranslate" : false
+    }
+  },
+  "version" : "1.0"
+}

@@ -356,13 +356,13 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .appearance: return "Appearance"
-        case .guidance:   return "Guidance"
-        case .reading:    return "Reading"
-        case .teleprompter: return "Teleprompter"
-        case .external:   return "External"
-        case .browser:    return "Remote"
-        case .director:   return "Director"
+        case .appearance: return String(localized: "Appearance")
+        case .guidance:   return String(localized: "Guidance")
+        case .reading:    return String(localized: "Reading")
+        case .teleprompter: return String(localized: "Teleprompter")
+        case .external:   return String(localized: "External")
+        case .browser:    return String(localized: "Remote")
+        case .director:   return String(localized: "Director")
         }
     }
 
@@ -396,6 +396,7 @@ struct SettingsView: View {
     @State private var selectedTab: SettingsTab = .appearance
     @State private var showResetConfirmation = false
     @State private var guidanceTestEngine: SpeechEngine?
+    @State private var appLanguage = AppLanguage.selected
 
     var body: some View {
         HStack(spacing: 0) {
@@ -547,6 +548,10 @@ struct SettingsView: View {
     private var appearanceTab: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
+                AppLanguageSettingsSection(selection: $appLanguage)
+
+                Divider()
+
                 // Font Family
                 Text("Font")
                     .font(.system(size: 13, weight: .medium))
@@ -1237,7 +1242,7 @@ struct SettingsView: View {
                     screens: availableScreens,
                     selectedID: $settings.externalScreenID,
                     onRefresh: { refreshScreens() },
-                    emptyMessage: "No external displays detected. Connect a display or enable Sidecar."
+                    emptyMessage: String(localized: "No external displays detected. Connect a display or enable Sidecar.")
                 )
             }
             Spacer()
@@ -1572,6 +1577,8 @@ struct SettingsView: View {
     // MARK: - Helpers
 
     private func resetAllSettings() {
+        appLanguage = nil
+        AppLanguage.selected = nil
         settings.notchWidth = NotchSettings.defaultWidth
         settings.textAreaHeight = NotchSettings.defaultHeight
         settings.speechLocale = NotchSettings.defaultLocale

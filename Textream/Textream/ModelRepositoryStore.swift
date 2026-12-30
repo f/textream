@@ -343,17 +343,17 @@ enum ModelRepositoryError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .malformedID(let value):
-            return "\"\(value)\" is not a repo id. Use owner/name, for example handy-computer/whisper-tiny-gguf."
+            return String(localized: "\"\(value)\" is not a repo id. Use owner/name, for example handy-computer/whisper-tiny-gguf.")
         case .alreadyAdded(let value):
-            return "\(value) is already in the list."
+            return String(localized: "\(value) is already in the list.")
         case .notFound(let value):
-            return "\(value) does not exist on Hugging Face."
+            return String(localized: "\(value) does not exist on Hugging Face.")
         case .notPublic(let value):
-            return "\(value) is private or gated, so Textream cannot download from it."
+            return String(localized: "\(value) is private or gated, so Textream cannot download from it.")
         case .notReachable(let value):
-            return "\(value) could not be read. Check the spelling, and note that private and gated repos are not supported."
+            return String(localized: "\(value) could not be read. Check the spelling, and note that private and gated repos are not supported.")
         case .noUsableFiles(let value):
-            return "\(value) has no GGUF model files Textream can run."
+            return String(localized: "\(value) has no GGUF model files Textream can run.")
         case .lookupFailed(let message):
             return message
         }

@@ -122,7 +122,7 @@ class DictationManager {
         // Check microphone permission
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .denied, .restricted:
-            fail("Microphone access denied. Open System Settings → Privacy & Security → Microphone.")
+            fail(String(localized: "Microphone access denied. Open System Settings → Privacy & Security → Microphone."))
             openMicrophoneSettings()
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .audio) { [weak self] granted in
@@ -133,14 +133,14 @@ class DictationManager {
                     if granted {
                         self.beginAfterMicrophoneAccess(for: generation)
                     } else {
-                        self.fail("Microphone access denied. Open System Settings → Privacy & Security → Microphone.")
+                        self.fail(String(localized: "Microphone access denied. Open System Settings → Privacy & Security → Microphone."))
                     }
                 }
             }
         case .authorized:
             beginAfterMicrophoneAccess(for: generation)
         @unknown default:
-            fail("Microphone authorization is unavailable.")
+            fail(String(localized: "Microphone authorization is unavailable."))
         }
     }
 
@@ -158,13 +158,13 @@ class DictationManager {
 
         let filename = NotchSettings.shared.localModelFilename
         guard !filename.isEmpty else {
-            fail("No local model selected. Open Settings → Guidance → Manage Models to download one.")
+            fail(String(localized: "No local model selected. Open Settings → Guidance → Manage Models to download one."))
             return
         }
 
         let modelURL = LocalSpeechModelStore.modelsDirectory.appendingPathComponent(filename)
         guard FileManager.default.fileExists(atPath: modelURL.path) else {
-            fail("The local model \"\(filename)\" is missing. Download it again in Settings → Guidance → Manage Models.")
+            fail(String(localized: "The local model \"\(filename)\" is missing. Download it again in Settings → Guidance → Manage Models."))
             return
         }
 
@@ -179,7 +179,7 @@ class DictationManager {
                 self.beginRecognition()
             case .failure(let error):
                 self.localEngineInfo = nil
-                self.fail("Couldn't load the local model \"\(filename)\": \(error.localizedDescription)")
+                self.fail(String(localized: "Couldn't load the local model \"\(filename)\": \(error.localizedDescription)"))
             }
         }
     }
@@ -194,7 +194,7 @@ class DictationManager {
                 case .authorized:
                     self.beginRecognition()
                 default:
-                    self.fail("Speech recognition not authorized. Open System Settings → Privacy & Security → Speech Recognition.")
+                    self.fail(String(localized: "Speech recognition not authorized. Open System Settings → Privacy & Security → Speech Recognition."))
                     self.openSpeechRecognitionSettings()
                 }
             }
@@ -293,7 +293,7 @@ class DictationManager {
         } else {
             speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: NotchSettings.shared.speechLocale))
             guard let speechRecognizer else {
-                fail("Speech recognition isn't supported for the selected language.")
+                fail(String(localized: "Speech recognition isn't supported for the selected language."))
                 return
             }
             guard speechRecognizer.isAvailable else {
@@ -301,14 +301,14 @@ class DictationManager {
                     retryCount += 1
                     scheduleRestart(after: 0.5)
                 } else {
-                    fail("Speech recognizer is not available.")
+                    fail(String(localized: "Speech recognizer is not available."))
                 }
                 return
             }
 
             recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
             guard let recognitionRequest else {
-                fail("Unable to create a speech recognition request.")
+                fail(String(localized: "Unable to create a speech recognition request."))
                 return
             }
             recognitionRequest.shouldReportPartialResults = true
@@ -323,13 +323,13 @@ class DictationManager {
                 retryCount += 1
                 scheduleRestart(after: 0.5)
             } else {
-                fail("Audio input is unavailable.")
+                fail(String(localized: "Audio input is unavailable."))
             }
             return
         }
 
         guard let tapFormat = speechCaptureFormat(for: recordingFormat) else {
-            fail("Audio input format is unsupported.")
+            fail(String(localized: "Audio input format is unsupported."))
             return
         }
 
@@ -429,7 +429,7 @@ class DictationManager {
                 retryCount += 1
                 scheduleRestart(after: 0.5)
             } else {
-                fail("Audio engine failed: \(error.localizedDescription)")
+                fail(String(localized: "Audio engine failed: \(error.localizedDescription)"))
             }
         }
     }

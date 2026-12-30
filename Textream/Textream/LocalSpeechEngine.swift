@@ -374,7 +374,7 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
             }
             return nil
         } catch {
-            return "Local model streaming failed: \(error.localizedDescription)"
+            return String(localized: "Local model streaming failed: \(error.localizedDescription)")
         }
     }
 
@@ -440,7 +440,7 @@ nonisolated final class LocalSpeechEngine: @unchecked Sendable {
             }
             return nil
         } catch {
-            return "Local model transcription failed: \(error.localizedDescription)"
+            return String(localized: "Local model transcription failed: \(error.localizedDescription)")
         }
     }
 
