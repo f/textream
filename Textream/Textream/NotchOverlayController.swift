@@ -1028,7 +1028,8 @@ struct NotchOverlayView: View {
                         ? Double(effectiveCharCount) / Double(totalCharCount)
                         : 0
                 )
-                .frame(width: 80, height: 24)
+                // Gives way when the buttons need the room.
+                .frame(minWidth: 24, maxWidth: 80, minHeight: 24, maxHeight: 24, alignment: .leading)
                 .clipped()
 
                 if let error = speechRecognizer.error {
