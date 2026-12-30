@@ -52,9 +52,13 @@ enum AppLanguage {
 
     /// Reopens the app and carries the script over, saved or not.
     static func relaunch() {
-        let pages = TextreamService.shared.pages
-        if pages != [ContentView.defaultText] {
-            UserDefaults.standard.set(pages, forKey: scriptKey)
+        let service = TextreamService.shared
+        if service.currentFileURL != nil || service.pages != [ContentView.defaultText] {
+            let script = KeptScript(
+                pages: service.pages, savedPages: service.savedPages,
+                pageIndex: service.currentPageIndex, fileURL: service.currentFileURL
+            )
+            UserDefaults.standard.set(try? JSONEncoder().encode(script), forKey: scriptKey)
         }
         // Settings is a sheet, and AppKit refuses to quit while one is attached.
         for window in NSApp.windows {
@@ -78,9 +82,26 @@ enum AppLanguage {
     }
 
     static func restoreScript() {
-        guard let pages = UserDefaults.standard.stringArray(forKey: scriptKey) else { return }
+        guard let data = UserDefaults.standard.data(forKey: scriptKey) else { return }
         UserDefaults.standard.removeObject(forKey: scriptKey)
-        if !pages.isEmpty { TextreamService.shared.pages = pages }
+        guard let script = try? JSONDecoder().decode(KeptScript.self, from: data),
+              !script.pages.isEmpty else { return }
+        let service = TextreamService.shared
+        service.pages = script.pages
+        service.savedPages = script.savedPages
+        service.currentPageIndex = min(max(script.pageIndex, 0), script.pages.count - 1)
+        // The sandbox can deny the new copy access to the file. Saving then asks
+        // for a location instead of failing.
+        if let url = script.fileURL, FileManager.default.isWritableFile(atPath: url.path) {
+            service.currentFileURL = url
+        }
+    }
+
+    private struct KeptScript: Codable {
+        let pages: [String]
+        let savedPages: [String]
+        let pageIndex: Int
+        let fileURL: URL?
     }
 
     private static func resolve(_ languages: [String]) -> String? {
