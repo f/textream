@@ -56,6 +56,13 @@ enum AppLanguage {
         if pages != [ContentView.defaultText] {
             UserDefaults.standard.set(pages, forKey: scriptKey)
         }
+        // Settings is a sheet, and AppKit refuses to quit while one is attached.
+        for window in NSApp.windows {
+            window.preventsApplicationTerminationWhenModal = false
+        }
+        // Leave the screen first, so the two copies are never seen together.
+        NSApp.hide(nil)
+
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
@@ -64,6 +71,7 @@ enum AppLanguage {
                     NSApp.terminate(nil)
                 } else {
                     UserDefaults.standard.removeObject(forKey: scriptKey)
+                    NSApp.unhide(nil)
                 }
             }
         }
