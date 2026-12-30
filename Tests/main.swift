@@ -143,6 +143,24 @@ final class PromptNavigationTests {
     }
 }
 
+final class SpeechTextAlignmentTests {
+    // Catches unrelated speech moving the highlight: the character scan always
+    // finds some shared letters, so it must not advance without matched words.
+    func testCharacterMatchAloneDoesNotAdvance() {
+        expectEqual(SpeechTextAlignment.bestOffset(characterResult: 7, wordResult: 0), 0)
+        expectEqual(SpeechTextAlignment.bestOffset(characterResult: 26, wordResult: 0), 0)
+    }
+    func testCharacterMatchNeverPassesMatchedWords() {
+        expectEqual(SpeechTextAlignment.bestOffset(characterResult: 39, wordResult: 30), 30)
+        expectEqual(SpeechTextAlignment.bestOffset(characterResult: 80, wordResult: 30), 30)
+    }
+    func testWordMatchLeadsWhenCharacterScanFallsBehind() {
+        expectEqual(SpeechTextAlignment.bestOffset(characterResult: 30, wordResult: 30), 30)
+        expectEqual(SpeechTextAlignment.bestOffset(characterResult: 20, wordResult: 30), 25)
+        expectEqual(SpeechTextAlignment.bestOffset(characterResult: 5, wordResult: 60), 60)
+    }
+}
+
 let tests = PromptNavigationTests()
 tests.testRewindsOneViewportToStartOfTargetLine()
 tests.testRewindClampsAtBeginning()
@@ -166,5 +184,9 @@ tests.testForwardScreenClampsAtLastRowWithoutRewinding()
 tests.testForwardScreenNeedsLayout()
 tests.testWordStepMovesOneWordAndClampsAtPageEdges()
 tests.testReadingWindowActionBindings()
-print("22 navigation tests; \(failures) failed")
+let alignmentTests = SpeechTextAlignmentTests()
+alignmentTests.testCharacterMatchAloneDoesNotAdvance()
+alignmentTests.testCharacterMatchNeverPassesMatchedWords()
+alignmentTests.testWordMatchLeadsWhenCharacterScanFallsBehind()
+print("22 navigation tests, 3 alignment tests; \(failures) failed")
 exit(failures == 0 ? 0 : 1)
