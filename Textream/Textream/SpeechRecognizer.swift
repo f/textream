@@ -226,7 +226,7 @@ class SpeechRecognizer {
         // Check microphone permission first
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .denied, .restricted:
-            failListening("Microphone access denied. Open System Settings → Privacy & Security → Microphone to allow Textream.")
+            failListening(String(localized: "Microphone access denied. Open System Settings → Privacy & Security → Microphone to allow Textream."))
             openMicrophoneSettings()
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .audio) { [weak self] granted in
@@ -237,14 +237,14 @@ class SpeechRecognizer {
                     if granted {
                         self.beginAfterMicrophoneAccess(for: generation)
                     } else {
-                        self.failListening("Microphone access denied. Open System Settings → Privacy & Security → Microphone to allow Textream.")
+                        self.failListening(String(localized: "Microphone access denied. Open System Settings → Privacy & Security → Microphone to allow Textream."))
                     }
                 }
             }
         case .authorized:
             beginAfterMicrophoneAccess(for: generation)
         @unknown default:
-            failListening("Microphone authorization is unavailable.")
+            failListening(String(localized: "Microphone authorization is unavailable."))
         }
     }
 
@@ -268,12 +268,12 @@ class SpeechRecognizer {
         guard shouldListen, sessionGeneration == generation else { return }
         let filename = NotchSettings.shared.localModelFilename
         guard !filename.isEmpty else {
-            failListening("No local model selected. Open Settings → Guidance → Manage Models to download one.")
+            failListening(String(localized: "No local model selected. Open Settings → Guidance → Manage Models to download one."))
             return
         }
         let modelURL = LocalSpeechModelStore.modelsDirectory.appendingPathComponent(filename)
         guard FileManager.default.fileExists(atPath: modelURL.path) else {
-            failListening("The local model \"\(filename)\" is missing from the models folder. Download it again in Settings → Guidance → Manage Models.")
+            failListening(String(localized: "The local model \"\(filename)\" is missing from the models folder. Download it again in Settings → Guidance → Manage Models."))
             return
         }
 
@@ -289,7 +289,7 @@ class SpeechRecognizer {
                 self.beginRecognition()
             case .failure(let error):
                 self.localEngineInfo = nil
-                self.failListening("Couldn't load the local model \"\(filename)\": \(error.localizedDescription)")
+                self.failListening(String(localized: "Couldn't load the local model \"\(filename)\": \(error.localizedDescription)"))
             }
         }
     }
@@ -304,7 +304,7 @@ class SpeechRecognizer {
                 case .authorized:
                     self.beginRecognition()
                 default:
-                    self.failListening("Speech recognition not authorized. Open System Settings → Privacy & Security → Speech Recognition to allow Textream.")
+                    self.failListening(String(localized: "Speech recognition not authorized. Open System Settings → Privacy & Security → Speech Recognition to allow Textream."))
                     self.openSpeechRecognitionSettings()
                 }
             }
@@ -527,7 +527,7 @@ class SpeechRecognizer {
             guard let speechRecognizer else {
                 // nil means the locale isn't supported for speech recognition —
                 // that's permanent, so fail immediately instead of retrying.
-                failListening("Speech recognition isn't supported for the selected language.")
+                failListening(String(localized: "Speech recognition isn't supported for the selected language."))
                 return
             }
             guard speechRecognizer.isAvailable else {
@@ -539,14 +539,14 @@ class SpeechRecognizer {
                     retryCount += 1
                     scheduleBeginRecognition(after: 0.5)
                 } else {
-                    failListening("Speech recognizer is not available.")
+                    failListening(String(localized: "Speech recognizer is not available."))
                 }
                 return
             }
 
             recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
             guard let recognitionRequest else {
-                failListening("Unable to create a speech recognition request.")
+                failListening(String(localized: "Unable to create a speech recognition request."))
                 return
             }
             recognitionRequest.shouldReportPartialResults = true
@@ -576,7 +576,7 @@ class SpeechRecognizer {
                 retryCount += 1
                 scheduleBeginRecognition(after: 0.5)
             } else {
-                failListening("Audio input is unavailable.")
+                failListening(String(localized: "Audio input is unavailable."))
             }
             return
         }
@@ -584,7 +584,7 @@ class SpeechRecognizer {
         // SFSpeechRecognizer expects mono voice audio. Downmix multi-channel
         // devices without changing the input node's hardware sample rate.
         guard let tapFormat = speechCaptureFormat(for: hardwareFormat) else {
-            failListening("Audio input format is unsupported.")
+            failListening(String(localized: "Audio input format is unsupported."))
             return
         }
 
@@ -690,7 +690,7 @@ class SpeechRecognizer {
                             let delay = min(Double(self.retryCount) * 0.5, 1.5)
                             self.scheduleBeginRecognition(after: delay)
                         } else {
-                            self.failListening("Speech recognition stopped: \(error.localizedDescription)")
+                            self.failListening(String(localized: "Speech recognition stopped: \(error.localizedDescription)"))
                         }
                     }
                 }
@@ -718,7 +718,7 @@ class SpeechRecognizer {
                 retryCount += 1
                 scheduleBeginRecognition(after: 0.5)
             } else {
-                failListening("Audio engine failed: \(error.localizedDescription)")
+                failListening(String(localized: "Audio engine failed: \(error.localizedDescription)"))
             }
         }
     }
@@ -976,7 +976,7 @@ class SpeechRecognizer {
                 scheduleBeginRecognition(after: 0.5)
             } else {
                 // Don't leave the mic hot with no session consuming it
-                failListening("Speech recognizer is not available.")
+                failListening(String(localized: "Speech recognizer is not available."))
             }
             return
         }
@@ -1022,7 +1022,7 @@ class SpeechRecognizer {
                         let delay = min(Double(self.retryCount) * 0.5, 1.5)
                         self.scheduleBeginRecognition(after: delay)
                     } else {
-                        self.failListening("Speech recognition stopped: \(error.localizedDescription)")
+                        self.failListening(String(localized: "Speech recognition stopped: \(error.localizedDescription)"))
                     }
                 }
             }

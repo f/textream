@@ -6,11 +6,11 @@ struct PrompterNavigationControls: View {
     var body: some View {
         HStack(spacing: 6) {
             navigationButton(.beginning, symbol: "backward.end.fill",
-                             label: "Go to Beginning (⌘↑)")
+                             label: String(localized: "Go to Beginning (⌘↑)"))
             navigationButton(.backSentence, symbol: "backward.fill",
-                             label: "Previous Sentence (←)")
+                             label: String(localized: "Previous Sentence (←)"))
             navigationButton(.backOneScreen, symbol: "gobackward",
-                             label: "Previous Screen (↑)")
+                             label: String(localized: "Previous Screen (↑)"))
         }
     }
 

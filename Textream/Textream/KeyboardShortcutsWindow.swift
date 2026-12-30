@@ -19,33 +19,33 @@ struct KeyboardShortcutGroup: Identifiable {
 enum KeyboardShortcutReference {
     static let groups: [KeyboardShortcutGroup] = [
         KeyboardShortcutGroup(
-            title: "While Reading",
-            footer: "These work while the prompter has keyboard focus. If you've clicked into another app, click the prompter first. Word, sentence and screen jumps stay on the current page and keep it paused if it was paused.",
+            title: String(localized: "While Reading"),
+            footer: String(localized: "These work while the prompter has keyboard focus. If you've clicked into another app, click the prompter first. Word, sentence and screen jumps stay on the current page and keep it paused if it was paused."),
             entries: [
-                KeyboardShortcutEntry(keys: ["Space"], title: "Pause or resume (Classic), mic on or off (other modes)"),
-                KeyboardShortcutEntry(keys: ["←"], title: "Start of sentence, then previous sentence"),
-                KeyboardShortcutEntry(keys: ["→"], title: "Next sentence"),
-                KeyboardShortcutEntry(keys: ["⇧", "←"], title: "Previous word"),
-                KeyboardShortcutEntry(keys: ["⇧", "→"], title: "Next word"),
-                KeyboardShortcutEntry(keys: ["↑"], title: "Back one screen"),
-                KeyboardShortcutEntry(keys: ["↓"], title: "Forward one screen"),
-                KeyboardShortcutEntry(keys: ["⌘", "↑"], title: "Beginning of the script"),
-                KeyboardShortcutEntry(keys: ["⌘", "←"], title: "Previous page"),
-                KeyboardShortcutEntry(keys: ["⌘", "→"], title: "Next page"),
-                KeyboardShortcutEntry(keys: ["⌘", "J"], title: "Jump to page"),
-                KeyboardShortcutEntry(keys: ["Esc"], title: "Stop reading (or close the page list)"),
+                KeyboardShortcutEntry(keys: [String(localized: "Space")], title: String(localized: "Pause or resume (Classic), mic on or off (other modes)")),
+                KeyboardShortcutEntry(keys: ["←"], title: String(localized: "Start of sentence, then previous sentence")),
+                KeyboardShortcutEntry(keys: ["→"], title: String(localized: "Next sentence")),
+                KeyboardShortcutEntry(keys: ["⇧", "←"], title: String(localized: "Previous word")),
+                KeyboardShortcutEntry(keys: ["⇧", "→"], title: String(localized: "Next word")),
+                KeyboardShortcutEntry(keys: ["↑"], title: String(localized: "Back one screen")),
+                KeyboardShortcutEntry(keys: ["↓"], title: String(localized: "Forward one screen")),
+                KeyboardShortcutEntry(keys: ["⌘", "↑"], title: String(localized: "Beginning of the script")),
+                KeyboardShortcutEntry(keys: ["⌘", "←"], title: String(localized: "Previous page")),
+                KeyboardShortcutEntry(keys: ["⌘", "→"], title: String(localized: "Next page")),
+                KeyboardShortcutEntry(keys: ["⌘", "J"], title: String(localized: "Jump to page")),
+                KeyboardShortcutEntry(keys: ["Esc"], title: String(localized: "Stop reading (or close the page list)")),
             ]
         ),
         KeyboardShortcutGroup(
-            title: "Editor",
+            title: String(localized: "Editor"),
             footer: nil,
             entries: [
-                KeyboardShortcutEntry(keys: ["⌘", "↩"], title: "Start prompter"),
-                KeyboardShortcutEntry(keys: ["⌘", "O"], title: "Open file or presentation"),
-                KeyboardShortcutEntry(keys: ["⌘", "S"], title: "Save"),
-                KeyboardShortcutEntry(keys: ["⇧", "⌘", "S"], title: "Save as"),
-                KeyboardShortcutEntry(keys: ["⌘", ","], title: "Settings"),
-                KeyboardShortcutEntry(keys: ["⌘", "/"], title: "Keyboard shortcuts"),
+                KeyboardShortcutEntry(keys: ["⌘", "↩"], title: String(localized: "Start prompter")),
+                KeyboardShortcutEntry(keys: ["⌘", "O"], title: String(localized: "Open file or presentation")),
+                KeyboardShortcutEntry(keys: ["⌘", "S"], title: String(localized: "Save")),
+                KeyboardShortcutEntry(keys: ["⇧", "⌘", "S"], title: String(localized: "Save as")),
+                KeyboardShortcutEntry(keys: ["⌘", ","], title: String(localized: "Settings")),
+                KeyboardShortcutEntry(keys: ["⌘", "/"], title: String(localized: "Keyboard shortcuts")),
             ]
         ),
     ]
@@ -122,7 +122,7 @@ final class KeyboardShortcutsWindowController {
             backing: .buffered,
             defer: false
         )
-        panel.title = "Keyboard Shortcuts"
+        panel.title = String(localized: "Keyboard Shortcuts")
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.contentMinSize = NSSize(width: 400, height: 320)

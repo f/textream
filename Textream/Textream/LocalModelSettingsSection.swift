@@ -92,14 +92,14 @@ struct LocalModelSettingsSection: View {
         if activeDownloadCount > 0 {
             let overall = downloads.overallProgress
             return activeDownloadCount == 1
-                ? "Downloading \(Int(overall * 100))%"
-                : "Downloading \(activeDownloadCount) models — \(Int(overall * 100))%"
+                ? String(localized: "Downloading \(Int(overall * 100))%")
+                : String(localized: "Downloading \(activeDownloadCount) models — \(Int(overall * 100))%")
         }
         if let failureMessage { return failureMessage }
         if let installed = store.model(named: settings.localModelFilename) {
             return "\(installed.displayName) ready — \(installed.sizeMB) MB"
         }
-        return "No model selected."
+        return String(localized: "No model selected.")
     }
 
     private func ensureSelection() {
@@ -386,7 +386,7 @@ struct ModelManagerSheet: View {
 
     private func importModel() {
         let panel = NSOpenPanel()
-        panel.title = "Import Speech Model"
+        panel.title = String(localized: "Import Speech Model")
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         panel.canChooseFiles = true

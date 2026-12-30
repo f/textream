@@ -468,13 +468,13 @@ enum ModelDownloadError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .alreadyInstalled(let name):
-            return "\"\(name)\" is already installed."
+            return String(localized: "\"\(name)\" is already installed.")
         case .checksumMismatch(let name):
-            return "\"\(name)\" arrived corrupt and was deleted. Retry the download."
+            return String(localized: "\"\(name)\" arrived corrupt and was deleted. Retry the download.")
         case .sizeMismatch(let expected, let actual):
-            return "The download stopped early: got \(actual) of \(expected) bytes. Retry to resume."
+            return String(localized: "The download stopped early: got \(actual) of \(expected) bytes. Retry to resume.")
         case .insufficientSpace(let needed, let available):
-            return "Not enough disk space: \(needed / 1_048_576) MB needed, \(available / 1_048_576) MB free."
+            return String(localized: "Not enough disk space: \(needed / 1_048_576) MB needed, \(available / 1_048_576) MB free.")
         case .transport(let message):
             return message
         }

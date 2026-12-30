@@ -1,0 +1,26 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSMicrophoneUsageDescription" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Textream precisa do microfone para ouvir sua fala e destacar as palavras enquanto você lê."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Textream usa o reconhecimento de voz da Apple para acompanhar sua leitura e destacar a palavra atual. O áudio do microfone pode ser processado pela Apple."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
