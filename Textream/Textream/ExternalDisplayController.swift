@@ -141,6 +141,10 @@ struct ExternalDisplayView: View {
         NotchSettings.shared.listeningMode
     }
 
+    private var readinessMessage: String? {
+        listeningMode == .wordTracking ? speechRecognizer.readinessMessage : nil
+    }
+
     /// Convert fractional word index to char offset using actual word lengths
     private func charOffsetForWordProgress(_ progress: Double) -> Int {
         let wholeWord = Int(progress)
@@ -292,16 +296,20 @@ struct ExternalDisplayView: View {
                 Spacer().frame(height: 20)
 
                 HStack(alignment: .center, spacing: 16) {
-                    AudioWaveformProgressView(
-                        levels: speechRecognizer.audioLevels,
-                        progress: totalCharCount > 0
-                            ? Double(effectiveCharCount) / Double(totalCharCount)
-                            : 0
-                    )
-                    .frame(width: 240, height: 32)
+                    if readinessMessage == nil {
+                        AudioWaveformProgressView(
+                            levels: speechRecognizer.audioLevels,
+                            progress: totalCharCount > 0
+                                ? Double(effectiveCharCount) / Double(totalCharCount)
+                                : 0
+                        )
+                        .frame(width: 240, height: 32)
+                    }
 
-                    if listeningMode == .wordTracking,
-                       NotchSettings.shared.showLastSpokenWords {
+                    if let readinessMessage {
+                        PrompterReadinessLabel(message: readinessMessage, fontSize: 18)
+                    } else if listeningMode == .wordTracking,
+                              NotchSettings.shared.showLastSpokenWords {
                         Text(speechRecognizer.lastSpokenText.split(separator: " ").suffix(5).joined(separator: " "))
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(.white.opacity(0.5))

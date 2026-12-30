@@ -105,7 +105,20 @@ class SpeechRecognizer {
     var isStarting: Bool = false
     var error: String?
     var audioLevels: [CGFloat] = Array(repeating: 0, count: 30)
-    var lastSpokenText: String = ""
+    var lastSpokenText: String = "" {
+        didSet { if !lastSpokenText.isEmpty { awaitsFirstWords = false } }
+    }
+    private(set) var isLoadingModel = false
+    /// True from the start of a session until its first recognized words.
+    private var awaitsFirstWords = false
+
+    /// Tells the speaker whether to wait or start, before any words are heard.
+    var readinessMessage: String? {
+        guard awaitsFirstWords else { return nil }
+        if isLoadingModel { return String(localized: "Loading the Model…") }
+        if isStarting { return String(localized: "Getting Ready…") }
+        return isListening ? String(localized: "Start Speaking") : nil
+    }
     var shouldDismiss: Bool = false
     var shouldAdvancePage: Bool = false
 
@@ -199,6 +212,7 @@ class SpeechRecognizer {
     }
 
     func start(with text: String) {
+        isLoadingModel = false
         // Clean up any previous session immediately so pending restarts
         // and stale taps are removed before the async auth callback fires.
         cleanupRecognition()
@@ -217,6 +231,7 @@ class SpeechRecognizer {
         shouldListen = true
         isListening = false
         isStarting = true
+        awaitsFirstWords = true
         requestMicrophoneAccessAndBegin(for: sessionGeneration)
     }
 
@@ -279,10 +294,12 @@ class SpeechRecognizer {
 
         let engine = LocalSpeechEngine.shared
         isStarting = true
+        isLoadingModel = true
         engine.loadModel(at: modelURL.path) { [weak self] result in
             guard let self,
                   self.shouldListen,
                   self.sessionGeneration == generation else { return }
+            self.isLoadingModel = false
             switch result {
             case .success(let info):
                 self.localEngineInfo = info
@@ -341,6 +358,7 @@ class SpeechRecognizer {
     }
 
     func stop() {
+        isLoadingModel = false
         shouldListen = false
         sessionGeneration &+= 1
         isListening = false
@@ -349,6 +367,7 @@ class SpeechRecognizer {
     }
 
     func forceStop() {
+        isLoadingModel = false
         shouldListen = false
         sessionGeneration &+= 1
         isListening = false
@@ -374,6 +393,7 @@ class SpeechRecognizer {
         shouldListen = true
         isListening = false
         isStarting = true
+        awaitsFirstWords = true
         requestMicrophoneAccessAndBegin(for: sessionGeneration)
     }
 
