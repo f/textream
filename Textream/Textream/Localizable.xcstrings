@@ -282,6 +282,16 @@
         }
       }
     },
+    "App Language" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma do app"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "pt-BR" : {
@@ -448,26 +458,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clássico"
-          }
-        }
-      }
-    },
-    "Continue Reading" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar leitura"
-          }
-        }
-      }
-    },
-    "Continue reading from here" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar a leitura daqui"
           }
         }
       }
@@ -782,16 +772,6 @@
         }
       }
     },
-    "Edit the text, then start listening." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edite o texto e comece a ouvir."
-          }
-        }
-      }
-    },
     "Editor" : {
       "localizations" : {
         "pt-BR" : {
@@ -992,16 +972,6 @@
         }
       }
     },
-    "Following the script. Unmatched words: %lld of %lld" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seguindo o roteiro. Palavras fora do roteiro: %lld de %lld"
-          }
-        }
-      }
-    },
     "Font" : {
       "localizations" : {
         "pt-BR" : {
@@ -1165,16 +1135,6 @@
         }
       }
     },
-    "Hold the script in place while you talk about something else. Read it again, press the yellow button or click a word to continue." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantém o roteiro parado enquanto você fala de outra coisa. Para continuar, volte a ler, aperte o botão amarelo ou clique em uma palavra."
-          }
-        }
-      }
-    },
     "Horizontal" : {
       "localizations" : {
         "pt-BR" : {
@@ -1251,56 +1211,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importando…"
-          }
-        }
-      }
-    },
-    "Improvisation Mode" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modo de improviso"
-          }
-        }
-      }
-    },
-    "Improvise" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Improvisar"
-          }
-        }
-      }
-    },
-    "Improvise without moving the script" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Improvisar sem mover o roteiro"
-          }
-        }
-      }
-    },
-    "Improvising. Continue reading" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Improvisando. Continuar a leitura"
-          }
-        }
-      }
-    },
-    "Improvising. The script is on hold." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Improvisando. O roteiro está parado."
           }
         }
       }
@@ -1918,16 +1828,6 @@
         }
       }
     },
-    "Pause after %lld words that are not in the script" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pausar após %lld palavras fora do roteiro"
-          }
-        }
-      }
-    },
     "Pause or resume (Classic), mic on or off (other modes)" : {
       "localizations" : {
         "pt-BR" : {
@@ -2058,16 +1958,6 @@
         }
       }
     },
-    "Read the text aloud, say something else, then read it again." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leia o texto em voz alta, fale outra coisa e depois volte a ler."
-          }
-        }
-      }
-    },
     "Reading" : {
       "localizations" : {
         "pt-BR" : {
@@ -2138,6 +2028,26 @@
         }
       }
     },
+    "Reopen Now" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir agora"
+          }
+        }
+      }
+    },
+    "Reopen Textream to change the language." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabra o Textream para mudar o idioma."
+          }
+        }
+      }
+    },
     "Reset" : {
       "localizations" : {
         "pt-BR" : {
@@ -2184,46 +2094,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "É preciso reiniciar após a mudança"
-          }
-        }
-      }
-    },
-    "Resume after %lld exact script words in a row" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Resume after %lld exact script word"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Resume after %lld exact script words in a row"
-                }
-              }
-            }
-          }
-        },
-        "pt-BR" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Retomar após %lld palavra exata do roteiro"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Retomar após %lld palavras exatas seguidas do roteiro"
-                }
-              }
-            }
           }
         }
       }
@@ -2288,6 +2158,16 @@
         }
       }
     },
+    "Save your script, then reopen Textream to change the language." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salve o roteiro e reabra o Textream para mudar o idioma."
+          }
+        }
+      }
+    },
     "Say Something" : {
       "localizations" : {
         "pt-BR" : {
@@ -2304,16 +2184,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneie o QR code ou abra o endereço no navegador do iPhone, Android ou TV na mesma rede Wi-Fi."
-          }
-        }
-      }
-    },
-    "Script" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roteiro"
           }
         }
       }
@@ -2528,32 +2398,12 @@
         }
       }
     },
-    "Start Listening" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar a ouvir"
-          }
-        }
-      }
-    },
     "Start Prompter" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar teleprompter"
-          }
-        }
-      }
-    },
-    "Start improvising" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar a improvisar"
           }
         }
       }
@@ -2628,16 +2478,6 @@
         }
       }
     },
-    "Stop the active teleprompter before testing improvisation." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pare o teleprompter ativo antes de testar o improviso."
-          }
-        }
-      }
-    },
     "Switch speech recognition to %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -2694,16 +2534,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testar voz"
-          }
-        }
-      }
-    },
-    "Test Improvisation" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testar improviso"
           }
         }
       }
@@ -2891,16 +2721,6 @@
         }
       }
     },
-    "Try these values with your own text and voice." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teste estes valores com seu próprio texto e sua voz."
-          }
-        }
-      }
-    },
     "Unable to create a speech recognition request." : {
       "localizations" : {
         "pt-BR" : {
@@ -3057,16 +2877,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando para baixar…"
-          }
-        }
-      }
-    },
-    "Welcome to my channel. Today I want to show you how to record a video while looking at the camera." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boas-vindas ao meu canal. Hoje eu quero mostrar como gravar um vídeo olhando para a câmera."
           }
         }
       }

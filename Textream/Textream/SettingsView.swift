@@ -396,6 +396,7 @@ struct SettingsView: View {
     @State private var selectedTab: SettingsTab = .appearance
     @State private var showResetConfirmation = false
     @State private var guidanceTestEngine: SpeechEngine?
+    @State private var appLanguage = AppLanguage.selected
 
     var body: some View {
         HStack(spacing: 0) {
@@ -547,6 +548,10 @@ struct SettingsView: View {
     private var appearanceTab: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
+                AppLanguageSettingsSection(selection: $appLanguage)
+
+                Divider()
+
                 // Font Family
                 Text("Font")
                     .font(.system(size: 13, weight: .medium))
@@ -1572,6 +1577,8 @@ struct SettingsView: View {
     // MARK: - Helpers
 
     private func resetAllSettings() {
+        appLanguage = nil
+        AppLanguage.selected = nil
         settings.notchWidth = NotchSettings.defaultWidth
         settings.textAreaHeight = NotchSettings.defaultHeight
         settings.speechLocale = NotchSettings.defaultLocale
