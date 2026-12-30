@@ -30,7 +30,7 @@ struct ImprovisationTracker {
         let text: String
         let start: Int
         let end: Int
-        let endsSentence: Bool
+        var endsSentence: Bool
     }
 
     /// Words shorter than this ("o", "que", "the") turn up in any sentence, so
@@ -71,7 +71,9 @@ struct ImprovisationTracker {
         isConfirmed: Bool = true,
         settings: Settings
     ) -> Decision {
-        let spoken = spoken.map(Self.normalize).filter { !$0.isEmpty }
+        // Recognizers write "boas-vindas" as one word or two, so compare the parts.
+        let spoken = spoken.flatMap { $0.split(whereSeparator: Self.isHyphen) }
+            .map { Self.normalize(String($0)) }.filter { !$0.isEmpty }
         let words = Self.words(in: script, annotationRanges: annotationRanges)
 
         if isImprovising {
@@ -201,14 +203,27 @@ struct ImprovisationTracker {
         for raw in script.split(separator: " ", omittingEmptySubsequences: false) {
             let start = offset
             offset += raw.count + 1
-            let text = normalize(String(raw))
-            guard !text.isEmpty, !annotationRanges.contains(where: { $0.contains(start) }) else { continue }
-            words.append(ScriptWord(
-                text: text, start: start, end: start + raw.count,
-                endsSentence: raw.last.map { ".!?…。！？".contains($0) } ?? false
-            ))
+            guard !annotationRanges.contains(where: { $0.contains(start) }) else { continue }
+            let first = words.count
+            var partStart = start
+            for part in raw.split(omittingEmptySubsequences: false, whereSeparator: isHyphen) {
+                let text = normalize(String(part))
+                if !text.isEmpty {
+                    words.append(ScriptWord(
+                        text: text, start: partStart, end: partStart + part.count, endsSentence: false
+                    ))
+                }
+                partStart += part.count + 1
+            }
+            if words.count > first, let last = raw.last, ".!?…。！？".contains(last) {
+                words[words.count - 1].endsSentence = true
+            }
         }
         return words
+    }
+
+    private nonisolated static func isHyphen(_ character: Character) -> Bool {
+        "-\u{2010}\u{2011}".contains(character)
     }
 
     private nonisolated static func normalize(_ word: String) -> String {

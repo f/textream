@@ -232,6 +232,16 @@ final class ImprovisationTrackerTests {
         expectEqual(evaluate(&tracker, "meu cachorro pessoal que"), .resume(at: position + 13))
         expectFalse(tracker.isImprovising)
     }
+    func testHyphenatedWordsMatchWithOrWithoutTheHyphen() {
+        for spoken in ["boas vindas ao", "Boas-vindas ao"] {
+            var tracker = ImprovisationTracker()
+            tracker.beginImprovising()
+            let decision = tracker.evaluate(
+                spoken: spoken.split(separator: " ").map(String.init), script: "Boas-vindas ao Textream!",
+                annotationRanges: [], current: "Boas-vindas ".count, candidate: nil, settings: .init())
+            expectEqual(decision, .resume(at: "Boas-vindas ao ".count))
+        }
+    }
     func testResumesWhenTheSentenceIsRestarted() {
         var tracker = ImprovisationTracker()
         tracker.beginImprovising()
@@ -278,6 +288,7 @@ improvisationTests.testHalfASpokenScriptWordDoesNotPause()
 improvisationTests.testUnconfirmedMatchIsNotCountedAsImprovisation()
 improvisationTests.testExactWordsAdvanceWhenTheMatcherMissesThem()
 improvisationTests.testResumesOnlyAfterTheConfiguredExactRun()
+improvisationTests.testHyphenatedWordsMatchWithOrWithoutTheHyphen()
 improvisationTests.testResumesWhenTheSentenceIsRestarted()
-print("22 navigation tests, 3 alignment tests, 11 improvisation tests; \(failures) failed")
+print("22 navigation tests, 3 alignment tests, 12 improvisation tests; \(failures) failed")
 exit(failures == 0 ? 0 : 1)
