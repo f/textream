@@ -766,6 +766,10 @@ struct NotchOverlayView: View {
         NotchSettings.shared.listeningMode
     }
 
+    private var readinessMessage: String? {
+        listeningMode == .wordTracking ? speechRecognizer.readinessMessage : nil
+    }
+
     /// Convert fractional word index to char offset using actual word lengths
     private func charOffsetForWordProgress(_ progress: Double) -> Int {
         let wholeWord = Int(progress)
@@ -1022,14 +1026,16 @@ struct NotchOverlayView: View {
 
             Group {
             HStack(alignment: .center, spacing: 8) {
-                AudioWaveformProgressView(
-                    levels: speechRecognizer.audioLevels,
-                    progress: totalCharCount > 0
-                        ? Double(effectiveCharCount) / Double(totalCharCount)
-                        : 0
-                )
-                .frame(width: 80, height: 24)
-                .clipped()
+                if readinessMessage == nil {
+                    AudioWaveformProgressView(
+                        levels: speechRecognizer.audioLevels,
+                        progress: totalCharCount > 0
+                            ? Double(effectiveCharCount) / Double(totalCharCount)
+                            : 0
+                    )
+                    .frame(width: 80, height: 24)
+                    .clipped()
+                }
 
                 if let error = speechRecognizer.error {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -1039,6 +1045,8 @@ struct NotchOverlayView: View {
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .help(error)
+                } else if let readinessMessage {
+                    PrompterReadinessLabel(message: readinessMessage)
                 } else if listeningMode == .wordTracking,
                           NotchSettings.shared.showLastSpokenWords {
                     Text(speechRecognizer.lastSpokenText.split(separator: " ").suffix(3).joined(separator: " "))
@@ -1363,6 +1371,10 @@ struct FloatingOverlayView: View {
         NotchSettings.shared.listeningMode
     }
 
+    private var readinessMessage: String? {
+        listeningMode == .wordTracking ? speechRecognizer.readinessMessage : nil
+    }
+
     /// Convert fractional word index to char offset using actual word lengths
     private func charOffsetForWordProgress(_ progress: Double) -> Int {
         let wholeWord = Int(progress)
@@ -1544,13 +1556,15 @@ struct FloatingOverlayView: View {
             .padding(.top, 12)
 
             HStack(alignment: .center, spacing: 8) {
-                AudioWaveformProgressView(
-                    levels: speechRecognizer.audioLevels,
-                    progress: totalCharCount > 0
-                        ? Double(effectiveCharCount) / Double(totalCharCount)
-                        : 0
-                )
-                .frame(width: 160, height: 24)
+                if readinessMessage == nil {
+                    AudioWaveformProgressView(
+                        levels: speechRecognizer.audioLevels,
+                        progress: totalCharCount > 0
+                            ? Double(effectiveCharCount) / Double(totalCharCount)
+                            : 0
+                    )
+                    .frame(width: 160, height: 24)
+                }
 
                 if let error = speechRecognizer.error {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -1560,6 +1574,8 @@ struct FloatingOverlayView: View {
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .help(error)
+                } else if let readinessMessage {
+                    PrompterReadinessLabel(message: readinessMessage)
                 } else if listeningMode == .wordTracking,
                           NotchSettings.shared.showLastSpokenWords {
                     Text(speechRecognizer.lastSpokenText.split(separator: " ").suffix(3).joined(separator: " "))
