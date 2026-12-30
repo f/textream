@@ -18,7 +18,7 @@ struct ContentView: View {
     @State private var editorCaretPosition: Int = 0
     @State private var isDroppingPresentation = false
     @State private var dropError: String?
-    @State private var dropAlertTitle: String = "Import Error"
+    @State private var dropAlertTitle: String = String(localized: "Import Error")
     @State private var showSettings = false
     @State private var showAbout = false
     @State private var languageSuggestion: SpeechLanguageSuggestion?
@@ -26,7 +26,7 @@ struct ContentView: View {
     @State private var languageDetectionTask: Task<Void, Never>?
     @FocusState private var isTextFocused: Bool
 
-    private let defaultText = """
+    static let defaultText = String(localized: """
 Welcome to Textream! This is your personal teleprompter that sits right below your MacBook's notch. [smile]
 
 As you read aloud, the text will highlight in real-time, following your voice. The speech recognition matches your words and keeps track of your progress. [pause]
@@ -36,7 +36,7 @@ You can pause at any time, go back and re-read sections, and the highlighting wi
 Try reading this passage out loud to see how the highlighting works. The waveform at the bottom shows your voice activity, and you'll see the last few words you spoke displayed next to it.
 
 Happy presenting! [wave]
-"""
+""")
 
     private var languageLabel: String {
         let locale = NotchSettings.shared.speechLocale
@@ -405,15 +405,15 @@ Happy presenting! [wave]
                         let ext = url.pathExtension.lowercased()
                         if ext == "key" {
                             DispatchQueue.main.async {
-                                dropAlertTitle = "Conversion Required"
-                                dropError = "Keynote files can't be imported directly. Please export your Keynote presentation as PowerPoint (.pptx) first, then drop the exported file here."
+                                dropAlertTitle = String(localized: "Conversion Required")
+                                dropError = String(localized: "Keynote files can't be imported directly. Please export your Keynote presentation as PowerPoint (.pptx) first, then drop the exported file here.")
                             }
                             return
                         }
                         guard ext == "pptx" else {
                             DispatchQueue.main.async {
-                                dropAlertTitle = "Import Error"
-                                dropError = "Unsupported file. Drop a PowerPoint (.pptx) file."
+                                dropAlertTitle = String(localized: "Import Error")
+                                dropError = String(localized: "Unsupported file. Drop a PowerPoint (.pptx) file.")
                             }
                             return
                         }
@@ -644,7 +644,7 @@ Happy presenting! [wave]
         .onAppear {
             // Set default text for the first page if empty
             if service.pages.count == 1 && service.pages[0].isEmpty {
-                service.pages[0] = defaultText
+                service.pages[0] = Self.defaultText
             }
             // Sync button state with overlay
             if service.overlayController.isShowing {

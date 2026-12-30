@@ -462,6 +462,16 @@
         }
       }
     },
+    "Conversion Required" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso converter o arquivo"
+          }
+        }
+      }
+    },
     "Could not check for updates.\n%@" : {
       "localizations" : {
         "pt-BR" : {
@@ -1295,6 +1305,16 @@
         }
       }
     },
+    "Keynote files can't be imported directly. Please export your Keynote presentation as PowerPoint (.pptx) first, then drop the exported file here." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível importar arquivos do Keynote diretamente. Exporte antes a apresentação do Keynote como PowerPoint (.pptx) e solte aqui o arquivo exportado."
+          }
+        }
+      }
+    },
     "Later" : {
       "localizations" : {
         "pt-BR" : {
@@ -2048,6 +2068,16 @@
         }
       }
     },
+    "Reopen Textream to change the language?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir o Textream para mudar o idioma?"
+          }
+        }
+      }
+    },
     "Reset" : {
       "localizations" : {
         "pt-BR" : {
@@ -2154,16 +2184,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar como"
-          }
-        }
-      }
-    },
-    "Save your script, then reopen Textream to change the language." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salve o roteiro e reabra o Textream para mudar o idioma."
           }
         }
       }
@@ -2741,6 +2761,16 @@
         }
       }
     },
+    "Unsupported file. Drop a PowerPoint (.pptx) file." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo não compatível. Solte um arquivo do PowerPoint (.pptx)."
+          }
+        }
+      }
+    },
     "Untitled" : {
       "localizations" : {
         "pt-BR" : {
@@ -2881,6 +2911,16 @@
         }
       }
     },
+    "Welcome to Textream! This is your personal teleprompter that sits right below your MacBook's notch. [smile]\n\nAs you read aloud, the text will highlight in real-time, following your voice. The speech recognition matches your words and keeps track of your progress. [pause]\n\nYou can pause at any time, go back and re-read sections, and the highlighting will follow along. When you finish reading all the text, the overlay will automatically close with a smooth animation. [nod]\n\nTry reading this passage out loud to see how the highlighting works. The waveform at the bottom shows your voice activity, and you'll see the last few words you spoke displayed next to it.\n\nHappy presenting! [wave]" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boas-vindas ao Textream! Este é o seu teleprompter pessoal, que fica logo abaixo do notch do seu MacBook. [sorria]\n\nEnquanto você lê em voz alta, o texto é destacado em tempo real, seguindo a sua voz. O reconhecimento de voz compara as suas palavras e acompanha o seu progresso. [pausa]\n\nVocê pode pausar quando quiser, voltar e reler trechos, e o destaque acompanha. Quando você terminar de ler todo o texto, o teleprompter se fecha sozinho com uma animação suave. [acene com a cabeça]\n\nExperimente ler este trecho em voz alta para ver como o destaque funciona. A onda na parte de baixo mostra a atividade da sua voz, e as últimas palavras que você falou aparecem ao lado dela.\n\nBoa apresentação! [acene]"
+          }
+        }
+      }
+    },
     "While Reading" : {
       "localizations" : {
         "pt-BR" : {
@@ -2967,6 +3007,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O app está atualizado"
+          }
+        }
+      }
+    },
+    "Your script will be kept." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu roteiro será mantido."
           }
         }
       }

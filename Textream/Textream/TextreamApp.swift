@@ -23,6 +23,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
+        AppLanguage.restoreScript()
         let launchedByURL: Bool
         if let event = NSAppleEventManager.shared().currentAppleEvent {
             launchedByURL = event.eventClass == kInternetEventClass

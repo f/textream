@@ -11,6 +11,7 @@ import SwiftUI
 enum AppLanguage {
     /// The same per-app key that System Settings → Language & Region writes.
     private static let key = "AppleLanguages"
+    private static let scriptKey = "scriptKeptForRelaunch"
 
     static var available: [String] {
         Bundle.main.localizations
@@ -49,13 +50,29 @@ enum AppLanguage {
         return name.prefix(1).uppercased(with: locale) + name.dropFirst()
     }
 
+    /// Reopens the app and carries the script over, saved or not.
     static func relaunch() {
+        let pages = TextreamService.shared.pages
+        if pages != [ContentView.defaultText] {
+            UserDefaults.standard.set(pages, forKey: scriptKey)
+        }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
-            guard error == nil else { return }
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+            DispatchQueue.main.async {
+                if error == nil {
+                    NSApp.terminate(nil)
+                } else {
+                    UserDefaults.standard.removeObject(forKey: scriptKey)
+                }
+            }
         }
+    }
+
+    static func restoreScript() {
+        guard let pages = UserDefaults.standard.stringArray(forKey: scriptKey) else { return }
+        UserDefaults.standard.removeObject(forKey: scriptKey)
+        if !pages.isEmpty { TextreamService.shared.pages = pages }
     }
 
     private static func resolve(_ languages: [String]) -> String? {
@@ -66,7 +83,7 @@ enum AppLanguage {
 struct AppLanguageSettingsSection: View {
     @Binding var selection: String?
 
-    private var hasUnsavedChanges: Bool { TextreamService.shared.hasUnsavedChanges }
+    @State private var isAskingToReopen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -84,22 +101,26 @@ struct AppLanguageSettingsSection: View {
             .fixedSize()
             .onChange(of: selection) { _, language in
                 AppLanguage.selected = language
+                isAskingToReopen = AppLanguage.needsRelaunch(for: language)
             }
 
             if AppLanguage.needsRelaunch(for: selection) {
                 HStack {
-                    Text(hasUnsavedChanges
-                         ? "Save your script, then reopen Textream to change the language."
-                         : "Reopen Textream to change the language.")
+                    Text("Reopen Textream to change the language.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Reopen Now") { AppLanguage.relaunch() }
                         .controlSize(.small)
-                        .disabled(hasUnsavedChanges)
                 }
             }
+        }
+        .alert("Reopen Textream to change the language?", isPresented: $isAskingToReopen) {
+            Button("Reopen Now") { AppLanguage.relaunch() }
+            Button("Later", role: .cancel) {}
+        } message: {
+            Text("Your script will be kept.")
         }
     }
 }
