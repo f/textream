@@ -21,20 +21,12 @@ struct ImprovisationButton: View {
             Button {
                 speechRecognizer.toggleImprovising()
             } label: {
-                HStack(spacing: size / 6) {
-                    Image(systemName: isImprovising ? "play.fill" : "text.bubble")
-                    if isImprovising {
-                        Text("Improvising")
-                            .lineLimit(1)
-                            .fixedSize()
-                    }
-                }
-                .font(.system(size: size * 0.42, weight: .bold))
-                .foregroundStyle(isImprovising ? .black : .white.opacity(0.6))
-                .padding(.horizontal, isImprovising ? size / 3 : 0)
-                .frame(minWidth: size, minHeight: size)
-                .background(isImprovising ? AnyShapeStyle(.yellow) : AnyShapeStyle(.white.opacity(0.15)))
-                .clipShape(Capsule())
+                Image(systemName: isImprovising ? "text.bubble.fill" : "text.bubble")
+                    .font(.system(size: size * 0.42, weight: .bold))
+                    .foregroundStyle(isImprovising ? .black : .white.opacity(0.6))
+                    .frame(width: size, height: size)
+                    .background(isImprovising ? Color.yellow : Color.white.opacity(0.15))
+                    .clipShape(Circle())
             }
             .buttonStyle(.plain)
             .help(isImprovising ? "Continue reading from here" : "Improvise without moving the script")
@@ -70,7 +62,7 @@ struct ImprovisationSettingsSection: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Improvisation Mode")
                         .font(.system(size: 13, weight: .medium))
-                    Text("Hold the script in place while you talk about something else. Read it again, press the play button or click a word to continue.")
+                    Text("Hold the script in place while you talk about something else. Read it again, press the yellow button or click a word to continue.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
