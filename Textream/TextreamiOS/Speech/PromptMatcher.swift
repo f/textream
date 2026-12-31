@@ -79,74 +79,10 @@ struct PromptMatcher {
 
     private func characterLevelMatch(spoken: String) -> Int {
         let remainingSource = String(source.text.dropFirst(matchStartOffset))
-        let sourceCharacters = Array(remainingSource.lowercased())
-        let spokenCharacters = Array(Self.normalize(spoken))
-        var sourceIndex = 0
-        var spokenIndex = 0
-        var lastGoodSourceIndex = 0
-
-        while sourceIndex < sourceCharacters.count && spokenIndex < spokenCharacters.count {
-            let sourceCharacter = sourceCharacters[sourceIndex]
-            let spokenCharacter = spokenCharacters[spokenIndex]
-
-            if sourceCharacter == "[",
-               let closingIndex = sourceCharacters[sourceIndex...].firstIndex(of: "]") {
-                sourceIndex = closingIndex + 1
-                lastGoodSourceIndex = sourceIndex
-                continue
-            }
-            if !sourceCharacter.isLetter && !sourceCharacter.isNumber {
-                sourceIndex += 1
-                continue
-            }
-            if !spokenCharacter.isLetter && !spokenCharacter.isNumber {
-                spokenIndex += 1
-                continue
-            }
-
-            if sourceCharacter == spokenCharacter {
-                sourceIndex += 1
-                spokenIndex += 1
-                lastGoodSourceIndex = sourceIndex
-                continue
-            }
-
-            var found = false
-            let maxSpokenSkip = min(5, spokenCharacters.count - spokenIndex - 1)
-            if maxSpokenSkip >= 1 {
-                for skip in 1...maxSpokenSkip where spokenCharacters[spokenIndex + skip] == sourceCharacter {
-                    spokenIndex += skip
-                    found = true
-                    break
-                }
-            }
-            if found { continue }
-
-            let maxSourceSkip = min(5, sourceCharacters.count - sourceIndex - 1)
-            if maxSourceSkip >= 1 {
-                for skip in 1...maxSourceSkip where sourceCharacters[sourceIndex + skip] == spokenCharacter {
-                    sourceIndex += skip
-                    found = true
-                    break
-                }
-            }
-            if found { continue }
-            spokenIndex += 1
-        }
-
-        while sourceIndex < sourceCharacters.count {
-            if sourceCharacters[sourceIndex] == "[",
-               let closingIndex = sourceCharacters[sourceIndex...].firstIndex(of: "]") {
-                sourceIndex = closingIndex + 1
-                lastGoodSourceIndex = sourceIndex
-            } else if !sourceCharacters[sourceIndex].isLetter && !sourceCharacters[sourceIndex].isNumber {
-                sourceIndex += 1
-                lastGoodSourceIndex = sourceIndex
-            } else {
-                break
-            }
-        }
-        return lastGoodSourceIndex
+        return SpeechTextAlignment.characterLevelMatch(
+            remainingSource: remainingSource,
+            spoken: spoken
+        )
     }
 
     private func wordLevelMatch(spoken: String) -> Int {
@@ -202,6 +138,20 @@ struct PromptMatcher {
             }
             if foundSource { continue }
 
+            if let anchorIndex = SpeechTextAlignment.findForwardWordAnchor(
+                sourceRange: sourceWords.startIndex..<sourceWords.endIndex,
+                isAnnotation: { sourceWords[$0].isAnnotation },
+                normalizedSourceWord: {
+                    sourceWords[$0].text.lowercased().filter { $0.isLetter || $0.isNumber }
+                },
+                from: sourceIndex,
+                spokenWords: spokenWords,
+                from: spokenIndex
+            ) {
+                sourceIndex = anchorIndex
+                continue
+            }
+
             if sourceWord.isEmpty {
                 sourceIndex += 1
             } else {
@@ -254,6 +204,6 @@ struct PromptMatcher {
     }
 
     private static func normalize(_ text: String) -> String {
-        text.lowercased().filter { $0.isLetter || $0.isNumber || $0.isWhitespace }
+        SpeechTextAlignment.normalize(text)
     }
 }

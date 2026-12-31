@@ -1041,6 +1041,47 @@ func microphoneSelectionPrefersExternalInputsAndFallsBackCleanly() {
     }
 
     @Test
+    func matcherRecoversChineseTrackingAfterSkipParaphraseAndRestartLag() {
+        let passage = "今天我们来聊聊人工智能的发展趋势，以及它如何深刻地改变我们的日常工作和生活方式，让每个人都能更高效地完成复杂的创作任务。"
+        let script = PromptScript(passage)
+
+        // Skip 8 CJK chars
+        var skipMatcher = PromptMatcher(source: script)
+        let skipped = skipMatcher.match(
+            transcript: "今天我们来聊聊势，以及它如何深刻地改变我们的日常工作和生活方式，让每个人都能更高效地完成复杂的创作任务。"
+        )
+        #expect(skipped == script.characterCount)
+
+        // Paraphrase ~9 CJK chars then return verbatim
+        var paraphraseMatcher = PromptMatcher(source: script)
+        let paraphrased = paraphraseMatcher.match(
+            transcript: "今天我们来聊聊前沿科技领域新动向，以及它如何深刻地改变我们的日常工作和生活方式，让每个人都能更高效地完成复杂的创作任务。"
+        )
+        #expect(paraphrased == script.characterCount)
+
+        // Restart lag: 15 CJK chars ahead of matchStartOffset
+        var restartMatcher = PromptMatcher(source: script)
+        _ = restartMatcher.match(transcript: "今天我们来聊聊")
+        restartMatcher.restartFromCurrentProgress()
+        let resumed = restartMatcher.match(
+            transcript: "深刻地改变我们的日常工作和生活方式，让每个人都能更高效地完成复杂的创作任务。"
+        )
+        #expect(resumed == script.characterCount)
+    }
+
+    @Test
+    func matcherDoesNotFalseJumpOnUnrelatedChineseSpeech() {
+        let script = PromptScript(
+            "请先确认麦克风电量充足，然后检查灯光亮度与镜头构图，最后调整我们的日常工作和生活方式。"
+        )
+        var matcher = PromptMatcher(source: script)
+        let progress = matcher.match(
+            transcript: "不好意思打断一下，我们的会议改到明天下午了，大家记得通知。"
+        )
+        #expect(progress == 0)
+    }
+
+    @Test
     func wordProgressRoundTripsCharacterOffsets() {
         let script = PromptScript("alpha beta gamma")
         let offset = script.characterOffset(forWordProgress: 1.5)
