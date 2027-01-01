@@ -136,6 +136,27 @@ final class PromptNavigationTests {
     func testForwardScreenNeedsLayout() {
         expectEqual(PromptNavigation.targetWord(for: .forwardOneScreen, currentWord: 10, viewportHeight: 800, wordPositions: [:]), 10)
     }
+    func testMovePagePreservesSelectionAcrossDuplicateText() {
+        let result = PromptNavigation.movingPages(["A", "B", "A"], from: [2], to: 0,
+                                                 selected: 2, read: [0, 2])
+        expectEqual(result.pages, ["A", "A", "B"])
+        expectEqual(result.selected, 0)
+        expectEqual(result.read, [0, 1])
+    }
+    func testMovePagesToEndRemapsDisplacedSelection() {
+        let result = PromptNavigation.movingPages(["A", "", "B", "C"], from: [0, 2], to: 4,
+                                                 selected: 1, read: [2, 3])
+        expectEqual(result.pages, ["", "C", "A", "B"])
+        expectEqual(result.selected, 0)
+        expectEqual(result.read, [1, 3])
+    }
+    func testDroppingPageBesideItselfKeepsOrder() {
+        let result = PromptNavigation.movingPages(["A", "B"], from: [0], to: 1,
+                                                 selected: 1, read: [0])
+        expectEqual(result.pages, ["A", "B"])
+        expectEqual(result.selected, 1)
+        expectEqual(result.read, [0])
+    }
     func testSeekClampsNegativeProgress() {
         let playback = PrompterPlayback()
         playback.seek(to: -8)
@@ -166,5 +187,8 @@ tests.testForwardScreenClampsAtLastRowWithoutRewinding()
 tests.testForwardScreenNeedsLayout()
 tests.testWordStepMovesOneWordAndClampsAtPageEdges()
 tests.testReadingWindowActionBindings()
-print("22 navigation tests; \(failures) failed")
+tests.testMovePagePreservesSelectionAcrossDuplicateText()
+tests.testMovePagesToEndRemapsDisplacedSelection()
+tests.testDroppingPageBesideItselfKeepsOrder()
+print("25 navigation tests; \(failures) failed")
 exit(failures == 0 ? 0 : 1)
