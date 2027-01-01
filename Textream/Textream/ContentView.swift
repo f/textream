@@ -705,6 +705,7 @@ Happy presenting! [wave]
                         .clipShape(RoundedRectangle(cornerRadius: 5))
                 }
                 .tag(index)
+                .moveDisabled(isRecording || isRunning)
                 .contextMenu {
                     if service.pages.count > 1 {
                         Button(role: .destructive) {
@@ -714,6 +715,14 @@ Happy presenting! [wave]
                         }
                     }
                 }
+            }
+            .onMove { source, destination in
+                guard !isRecording, !isRunning else { return }
+                let result = PromptNavigation.movingPages(service.pages, from: source, to: destination,
+                                                          selected: service.currentPageIndex, read: service.readPages)
+                service.pages = result.pages
+                service.currentPageIndex = result.selected
+                service.readPages = result.read
             }
         }
         .listStyle(.sidebar)

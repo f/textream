@@ -148,7 +148,7 @@ Let someone else control your teleprompter remotely. A director can write, edit,
 
 - **PowerPoint notes import** — Drop a .pptx file to extract presenter notes as pages. For Keynote or Google Slides, export to PowerPoint first.
 - **Save as .textream files** — Save your scripts as .textream files to reuse anytime. Keep your notes organized across presentations.
-- **Multi-page support** — Navigate between pages with automatic advance. In follow-cursor mode, pages auto-advance with a 3-second countdown.
+- **Multi-page support** — Drag pages in the Mac sidebar to reorder them before reading. Navigate between pages with automatic advance. In follow-cursor mode, pages auto-advance with a 3-second countdown.
 
 ### Keyboard Shortcuts (macOS)
 

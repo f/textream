@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 enum PromptNavigationCommand {
     case beginning
@@ -16,6 +17,15 @@ extension Notification.Name {
 }
 
 enum PromptNavigation {
+    static func movingPages(_ pages: [String], from source: IndexSet, to destination: Int,
+                            selected: Int, read: Set<Int>) -> (pages: [String], selected: Int, read: Set<Int>) {
+        // Reorder indices so identical or blank pages keep their own selection and read state.
+        var order = Array(pages.indices)
+        order.move(fromOffsets: source, toOffset: destination)
+        let newRead = Set(order.indices.filter { read.contains(order[$0]) })
+        return (order.map { pages[$0] }, order.firstIndex(of: selected) ?? 0, newRead)
+    }
+
     /// Uses the complete wrapped layout, including rows outside the viewport.
     static func targetWord(for command: PromptNavigationCommand, currentWord: Int,
                            viewportHeight: CGFloat, wordPositions: [Int: CGFloat], words: [String] = []) -> Int {
